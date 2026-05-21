@@ -1,13 +1,13 @@
-# PM × AI Portfolio
+# PM Agent OS：你的个人产品经理副驾驶
 
-一个产品经理在 AI 时代的公开作品集：关注 **问题定义、方案设计、落地执行、业务结果**。
+一个产品经理在 AI 时代的个人副驾驶：把 **问题定义、方案设计、评审追问、落地执行、业务结果** 沉淀成可复用的工具、模板和方法论。
 
 ## 👋 About
 - 角色：Product Manager
 - 方向：AI 产品化 / 工作流自动化 / 增长实验
 - 方法：小步快跑 + 可验证结果
 
-## 🧭 Portfolio Map
+## 🧭 PM Agent OS Map
 
 ### 0) Showcases（代表项目）
 - [Showcase 01｜AI Music（2024-2025）](showcases/showcase-01-ai-music-2024-2025.md)
@@ -27,6 +27,9 @@
 ### 3) Workflows（工作流）
 - [周报生成工作流](workflows/weekly-report-workflow.md)
 
+### 3.5) Tools（可运行原型）
+- [PM Agent OS｜PM 思考模拟器](tools/pm-agent-os/README.md)
+
 ### 4) Templates（可复用模板）
 - [案例模板](templates/case-template.md)
 - [PRD 模板（Lite）](templates/prd-template.md)
@@ -39,6 +42,8 @@
 - 工程可落地：可评测、可灰度、可回滚
 
 ## 🔄 Update Log
+- 2026-05-21：项目升级为 PM Agent OS：你的个人产品经理副驾驶
+- 2026-05-21：新增 PM Agent OS 本地网页原型
 - 2026-03-13：初始化仓库结构与模板
 - 2026-03-13：新增 Showcase 01（中文 / EN / 个人贡献版）
 - 2026-03-13：新增 PRD 模板 Pro + 使用指南
