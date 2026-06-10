@@ -1,0 +1,4 @@
+interface:
+  display_name: "One Page Maintainer"
+  short_description: "生成并确认飞书One Page的增量更新"
+  default_prompt: "Use $one-page-maintainer to prepare an incremental patch proposal for the relevant One Page or knowledge doc and ask for confirmation before writing."

@@ -30,6 +30,13 @@
 ### 3.5) Tools（可运行原型）
 - [PM Agent OS｜PM 思考模拟器](tools/pm-agent-os/README.md)
 
+### 3.8) Skills（可复用 AI 工作流）
+- [Rich Doc Understanding](skills/rich-doc-understanding/SKILL.md)：把富文档理解成可复用的产品上下文与证据包
+- [PM Context Loader](skills/pm-context-loader/SKILL.md)：根据任务动态加载 One Page、模板、评审标准和工具上下文
+- [Domain PRD Writer](skills/domain-prd-writer/SKILL.md)：基于领域 One Page 生成或升级可评审 PRD
+- [PRD Review Judge](skills/prd-review-judge/SKILL.md)：判断 PRD 是否具备正式评审条件
+- [One Page Maintainer](skills/one-page-maintainer/SKILL.md)：把新 PRD、实验、复盘沉淀回 One Page
+
 ### 4) Templates（可复用模板）
 - [案例模板](templates/case-template.md)
 - [PRD 模板（Lite）](templates/prd-template.md)
@@ -44,6 +51,7 @@
 ## 🔄 Update Log
 - 2026-05-21：项目升级为 PM Agent OS：你的个人产品经理副驾驶
 - 2026-05-21：新增 PM Agent OS 本地网页原型
+- 2026-06-10：新增脱敏后的 PM Agent OS Skill 框架
 - 2026-03-13：初始化仓库结构与模板
 - 2026-03-13：新增 Showcase 01（中文 / EN / 个人贡献版）
 - 2026-03-13：新增 PRD 模板 Pro + 使用指南

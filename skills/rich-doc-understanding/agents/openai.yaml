@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rich Doc Understanding"
+  short_description: "理解富文档并生成PM Agent可复用上下文"
+  default_prompt: "Use $rich-doc-understanding to extract a Doc Understanding Pack from this rich document."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Domain PRD Writer"
+  short_description: "生成和升级领域内可评审PRD"
+  default_prompt: "Use $domain-prd-writer to draft or upgrade a review-ready PRD for this domain requirement."
