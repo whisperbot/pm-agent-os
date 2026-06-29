@@ -1,5 +1,7 @@
 .DS_Store
 __MACOSX/
+.claude/
+.trae/
 
 # Local build artifacts
 /dist/
@@ -10,7 +12,7 @@ __pycache__/
 # Internal working materials and generated exports
 /materials/
 /proposals/
-/scripts/
+/workspace/
 
 # Local secrets and environment files
 .env

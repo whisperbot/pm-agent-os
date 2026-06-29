@@ -1,4 +1,4 @@
 interface:
   display_name: "One Page Maintainer"
-  short_description: "生成并确认飞书One Page的增量更新"
-  default_prompt: "Use $one-page-maintainer to prepare an incremental patch proposal for the relevant One Page or knowledge doc and ask for confirmation before writing."
+  short_description: "安全写回器：确认Patch后局部更新One Page/Personal Log/Context Index"
+  default_prompt: "Use $one-page-maintainer independently when a user wants to create a new One Page or apply confirmed knowledge patches. Convert oral updates into patch proposals first. Before editing an existing Feishu doc, read the latest version and treat human edits as source of truth. Confirm target document, section, patch, evidence, owner, and Context Index impact before writing. Apply incremental patches only, read back after writing, and report Write-back Result. Do not invent knowledge or overwrite full owner docs."

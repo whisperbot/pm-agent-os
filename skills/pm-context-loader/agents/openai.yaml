@@ -1,4 +1,0 @@
-interface:
-  display_name: "PM Context Loader"
-  short_description: "按任务加载PM One Page和工具上下文"
-  default_prompt: "Use $pm-context-loader to decide which One Pages, knowledge docs, and tools should be loaded for this task."

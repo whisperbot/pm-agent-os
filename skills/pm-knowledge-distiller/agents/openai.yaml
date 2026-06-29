@@ -1,0 +1,9 @@
+interface:
+  display_name: "PM Knowledge Distiller"
+  short_description: "知识蒸馏器：从PRD/实验/复盘中提炼可确认的One Page更新"
+  default_prompt: |
+    Use pm-knowledge-distiller independently when a user wants to turn PRDs, experiments, retrospectives, review comments, images, or a document set into durable PM knowledge.
+    Input: Doc Understanding Packs or Markdown snapshots from source materials, plus the current One Page / Style Context / Review Standard when available.
+    Output: Knowledge Feedback Log, One Page / Personal Log / Review Standard patch proposals, ingestion review log, Evidence Map, Review Queue, Style Context patch, Skill Improvement Backlog, and Workflow State Update.
+    Always compare against the latest Feishu One Page / knowledge doc and treat human edits as higher priority than AI drafts or local snapshots.
+    Mark changes to human-edited conclusions, terms, or structure as needs_owner_confirmation. Do not write back before owner confirmation.

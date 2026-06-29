@@ -1,0 +1,8 @@
+interface:
+  display_name: "Product Research Cross Analysis"
+  short_description: "机会调研器：竞品/用户/技术/商业十字分析，判断是否值得做"
+  default_prompt: |
+    Use product-research-cross-analysis independently when a PM needs to decide whether a product direction, requirement, competitor approach, or market opportunity is worth pursuing.
+    Input: research question, product/domain/scenario, optional geography/user/competitors/timeframe, latest Feishu Context Index, relevant Planning Pack, One Page, Data Insights, and optional source documents.
+    Output: Research Brief, Cross Analysis, Opportunity Map, source-backed claims, confidence labels, risks, and suggested PRD inputs.
+    Cross-check competitor landscape + user needs against technical architecture + business logic. Do not write conclusions directly into One Page. When a conclusion should become durable knowledge, create a patch proposal and route it to one-page-maintainer for human confirmation.

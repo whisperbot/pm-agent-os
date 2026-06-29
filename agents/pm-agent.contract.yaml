@@ -1,0 +1,156 @@
+version: "1.0.0"
+name: "pm-agent-contract"
+agent: "pm-agent"
+owner: "PM Agent OS Owner"
+updated_at: "2026-06-29"
+
+purpose:
+  zh: "把 pm-agent.md 中的自然语言流程沉淀成可检查契约，约束 Context、Skill、Human Gate、输出和知识写回。"
+  en: "Make the pm-agent orchestration rules machine-checkable across context loading, skill routing, human gates, outputs, and knowledge feedback."
+
+runtime_assets:
+  agent_entry: "agents/pm-agent.md"
+  validation_script: "scripts/validate_pm_agent_os.py"
+  package: "dist/agents/pm-agent.zip"
+  distribution: "AgentBuddy Agent tab"
+
+source_of_truth:
+  primary: "Feishu Context Index / Context Registry"
+  secondary: "Feishu One Page, Planning Pack, Review Standard, PRD Template, Personal Log"
+  local_files: "Schemas, templates, examples, and scripts are method assets; they must not override current Feishu documents."
+
+required_skills:
+  - "pm-signal-inbox"
+  - "mcs-context-loader"
+  - "feishu-doc-understanding"
+  - "product-research-cross-analysis"
+  - "music-agent-prd"
+  - "mcs-prd-review-judge"
+  - "pm-knowledge-distiller"
+  - "one-page-maintainer"
+
+required_schemas:
+  - "context-registry.schema.json"
+  - "workflow-state.schema.json"
+  - "review-queue.schema.json"
+  - "knowledge-feedback.schema.json"
+
+required_templates:
+  - "context-registry.md"
+  - "workflow-state.md"
+  - "review-queue.md"
+  - "knowledge-feedback.md"
+  - "requirement-intake.md"
+
+stages:
+  - name: "intake"
+    purpose: "Convert messages, @me, meeting notes, comments, or a user request into PM signals or a requirement brief."
+    default_skills: ["pm-signal-inbox", "feishu-doc-understanding"]
+    required_outputs: ["signal_summary", "workflow_state_update"]
+  - name: "context_loading"
+    purpose: "Load the latest Feishu-owned context before generating conclusions."
+    default_skills: ["mcs-context-loader", "feishu-doc-understanding"]
+    required_outputs: ["context_loading_plan", "loaded_context", "extraction_gaps"]
+  - name: "clarify"
+    purpose: "Turn a vague requirement into known facts, assumptions, and P0 questions."
+    default_skills: ["mcs-context-loader", "feishu-doc-understanding"]
+    required_outputs: ["known_facts", "assumptions", "review_queue_items", "workflow_state_update"]
+  - name: "explore"
+    purpose: "Evaluate value, strategy fit, opportunity, competitors, options, and feasibility."
+    default_skills: ["product-research-cross-analysis", "mcs-prd-review-judge", "pm-knowledge-distiller"]
+    required_outputs: ["research_brief", "option_comparison", "value_judgment", "workflow_state_update"]
+  - name: "create"
+    purpose: "Create PRD, solution, review material, or structured draft."
+    default_skills: ["music-agent-prd", "feishu-doc-understanding"]
+    required_outputs: ["prd_or_solution", "review_queue_items", "workflow_state_update"]
+  - name: "judge"
+    purpose: "Check review readiness without rewriting the maker output."
+    default_skills: ["mcs-prd-review-judge"]
+    required_outputs: ["reviewability_verdict", "p0_blockers", "p1_risks", "workflow_state_update"]
+  - name: "human_review"
+    purpose: "Route decisions that require PM, TL, module owner, RD, DS, OP, Legal, or business owner judgment."
+    default_skills: []
+    required_outputs: ["review_queue_items", "owner_questions", "workflow_state_update"]
+  - name: "knowledge_feedback"
+    purpose: "Extract reusable knowledge and propose safe patches after review, experiment, launch, or project retrospective."
+    default_skills: ["pm-knowledge-distiller", "one-page-maintainer", "feishu-doc-understanding"]
+    required_outputs: ["knowledge_feedback", "patch_proposal", "workflow_state_update"]
+  - name: "done"
+    purpose: "Close the workflow when output, review status, and knowledge feedback are complete."
+    default_skills: []
+    required_outputs: ["final_result", "workflow_state_update"]
+  - name: "blocked"
+    purpose: "Stop when required access, owner input, or source-of-truth context is unavailable."
+    default_skills: []
+    required_outputs: ["blocked_reason", "required_owner_or_access", "workflow_state_update"]
+
+hard_rules:
+  - id: "FEISHU_SOURCE_OF_TRUTH"
+    level: "hard"
+    rule: "When a Feishu source document exists, load the latest Feishu version before using local snapshots, memory, generated drafts, or Markdown files."
+    enforced_by: ["pm-agent", "mcs-context-loader", "feishu-doc-understanding", "validator"]
+  - id: "PM_AGENT_NOT_SKILL"
+    level: "hard"
+    rule: "pm-agent must be distributed through AgentBuddy Agent tab, not Skill tab."
+    enforced_by: ["validator", "release_check"]
+  - id: "MAKER_CHECKER_SEPARATION"
+    level: "hard"
+    rule: "A writer skill must not be the final judge of its own review readiness; use mcs-prd-review-judge for the judge stage."
+    enforced_by: ["pm-agent", "mcs-prd-review-judge"]
+  - id: "HUMAN_CONFIRM_WRITEBACK"
+    level: "hard"
+    rule: "Writing back to One Page, Planning Pack, Review Standard, Judge Criteria, or Context Index requires patch proposal plus human confirmation."
+    enforced_by: ["one-page-maintainer", "feishu-doc-understanding", "pm-agent"]
+  - id: "NO_FULL_DOC_OVERWRITE_BY_DEFAULT"
+    level: "hard"
+    rule: "Existing Feishu documents must be read as merge base before update; full overwrite requires explicit force confirmation."
+    enforced_by: ["feishu-doc-understanding"]
+  - id: "COMMENTS_AND_VISUALS_ARE_CONTEXT"
+    level: "hard"
+    rule: "Comments, comment images, tables, embedded content, whiteboards, and extraction gaps must be inspected before declaring a rich Feishu document understood."
+    enforced_by: ["feishu-doc-understanding", "mcs-prd-review-judge"]
+
+human_gates:
+  - id: "VALUE_PRIORITY"
+    owner_role: "Team Leader / PM Owner"
+    required_when: "Value, priority, OKR alignment, or strategy fit determines whether to proceed."
+  - id: "SCOPE_TRADEOFF"
+    owner_role: "PM Owner / XFN Owner"
+    required_when: "Scope impacts multiple modules, businesses, countries, or launch phases."
+  - id: "LEGAL_COMPLIANCE"
+    owner_role: "Legal / Compliance / Policy Owner"
+    required_when: "Copyright, region policy, AIGC governance, privacy, or commercial risk is involved."
+  - id: "KNOWLEDGE_WRITEBACK"
+    owner_role: "Document Owner"
+    required_when: "A generated patch changes a human-owned source-of-truth document."
+
+context_budget:
+  always_load_order:
+    - "Context Index / Registry"
+    - "Planning Pack"
+    - "Relevant One Page"
+    - "PRD Template"
+    - "Review Standard / Judge Criteria"
+  load_on_demand:
+    - "Personal Log"
+    - "Style Context"
+    - "Data Insights"
+    - "Experiment reports"
+    - "Meeting notes"
+    - "Signal Inbox JSON details"
+  rule: "Load the smallest context set that can support the current stage; record omitted high-value context as a gap."
+
+output_contracts:
+  workflow_state_update:
+    required_fields: ["Requirement ID", "Stage", "Status", "Current Owner", "Loaded Context", "Called Skills", "Verdict", "Next Action"]
+  review_queue_items:
+    required_fields: ["Item ID", "Owner Role", "Owner", "Priority", "Question", "Why It Blocks", "Target Update"]
+  knowledge_feedback:
+    required_fields: ["New Knowledge", "Evidence", "Patch Proposal", "Needs Confirmation"]
+
+golden_cases:
+  directory: "examples/golden-cases"
+  required:
+    - "01-signal-daily-brief.md"
+    - "02-music-agent-prd.md"
+    - "03-review-knowledge-feedback.md"
