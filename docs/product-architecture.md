@@ -200,6 +200,7 @@ Runtime Capability 是 Agent 运行时调用的能力组件。Skill 是当前实
 - validator 是仓库级质量门禁，不属于 `pm-agent` 运行时本体；
 - golden cases 必须覆盖坏情况，而不只是展示理想输出。
 - AgentBuddy Agent 包当前只允许一个 `.md` 文件，因此 contract 不随 Agent zip 分发；它通过仓库校验和 `pm-agent.md` 中的 Runtime Contract 摘要发挥约束作用。
+- API key / token / 登录态这类运行依赖必须在调用前或失败时显式暴露；缺失时要告诉用户影响的能力和补齐方式，不能静默跳过相关上下文。
 
 ## 8. Output 与 Feedback Signals
 

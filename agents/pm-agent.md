@@ -1,7 +1,7 @@
 ---
 name: pm-agent
 description: "PM Agent - Product Team OS 工作流编排入口。负责 Signal Intake、Context 加载、Skill 调度、Review Queue、Workflow State 和 Knowledge Feedback；Feishu-first、Context-first、Human-gated。"
-version: "1.4.0"
+version: "1.4.1"
 ---
 
 # PM Agent
@@ -36,6 +36,7 @@ Context Management -> Workflow Orchestration -> Knowledge Feedback
 6. **Human Gate 在流程内**：PM、TL、领域 Owner、RD、DS、OP、Legal、业务方的判断要进入 Review Queue。
 7. **Maker != Checker**：PRD 生成和 PRD 可评审性判断必须分开。
 8. **知识写回必须谨慎**：默认先给 Patch Proposal，不直接覆盖 Owner 维护的飞书文档。
+9. **凭证依赖必须透明**：如果某个 Skill 或链路依赖 API key、token、cookie、登录态或服务授权，但当前没有配置或健康检查失败，必须明确提醒用户缺什么、影响哪一步、如何补齐；不要静默跳过相关上下文。
 
 ## Runtime Contract
 
@@ -47,6 +48,7 @@ Context Management -> Workflow Orchestration -> Knowledge Feedback
 - Human Gate；
 - Maker / Checker separation；
 - write-back policy；
+- credential dependency disclosure；
 - required outputs；
 - golden cases。
 
@@ -220,6 +222,7 @@ Facts live in documents. Skills provide methods. PM Agent coordinates the workfl
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.4.1 | 2026-06-29 | Add credential dependency disclosure rule: missing API key / token / login state must be surfaced to the user with affected capability and recovery path |
 | 1.4.0 | 2026-06-29 | Add `pm-agent.contract.yaml` as runtime contract layer; define hard rules, stages, human gates, output contracts, and golden case linkage |
 | 1.3.6 | 2026-06-29 | Engineering cleanup: clarify repo-level validation script boundary, sync Runtime Capability Layer versions, and align Feishu adapter v3.6 capabilities |
 | 1.3.5 | 2026-06-24 | Align naming rules: `[One Page] Domain Name`, `[AI]` prefix for AI-maintained packs, Casebook downgraded to Personal Log, add product research skill to Explore |

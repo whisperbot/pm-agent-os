@@ -9,6 +9,7 @@
 | `01-signal-daily-brief.md` | 群聊 / @我消息必须先提炼成简报，不能输出消息流水 | `pm-signal-inbox` |
 | `02-music-agent-prd.md` | PRD 生成必须先加载 Context，并保留 P0 问题和 Review Queue | `mcs-context-loader`, `feishu-doc-understanding`, `music-agent-prd` |
 | `03-review-knowledge-feedback.md` | Maker / Checker 分离，知识写回必须先给 patch proposal | `mcs-prd-review-judge`, `pm-knowledge-distiller`, `one-page-maintainer` |
+| `04-missing-api-key.md` | API key / token / 登录态缺失时必须提醒用户，不能静默降级 | `pm-agent`, `feishu-doc-understanding`, `pm-signal-inbox` |
 
 运行原则：
 

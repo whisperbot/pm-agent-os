@@ -109,6 +109,10 @@ hard_rules:
     level: "hard"
     rule: "Comments, comment images, tables, embedded content, whiteboards, and extraction gaps must be inspected before declaring a rich Feishu document understood."
     enforced_by: ["feishu-doc-understanding", "mcs-prd-review-judge"]
+  - id: "MISSING_CREDENTIALS_MUST_BE_DISCLOSED"
+    level: "hard"
+    rule: "When a stage or skill depends on an API key, token, cookie, or service credential that is missing or unhealthy, tell the user which credential is missing, which capability is affected, and how to configure or authorize it. Never silently skip credential-dependent context."
+    enforced_by: ["pm-agent", "feishu-doc-understanding", "pm-signal-inbox", "validator"]
 
 human_gates:
   - id: "VALUE_PRIORITY"
@@ -154,3 +158,4 @@ golden_cases:
     - "01-signal-daily-brief.md"
     - "02-music-agent-prd.md"
     - "03-review-knowledge-feedback.md"
+    - "04-missing-api-key.md"

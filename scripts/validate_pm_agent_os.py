@@ -64,6 +64,7 @@ REQUIRED_GOLDEN_CASES = [
     "01-signal-daily-brief.md",
     "02-music-agent-prd.md",
     "03-review-knowledge-feedback.md",
+    "04-missing-api-key.md",
 ]
 
 REQUIRED_CONTRACT_STAGES = [
@@ -86,6 +87,7 @@ REQUIRED_HARD_RULE_IDS = [
     "HUMAN_CONFIRM_WRITEBACK",
     "NO_FULL_DOC_OVERWRITE_BY_DEFAULT",
     "COMMENTS_AND_VISUALS_ARE_CONTEXT",
+    "MISSING_CREDENTIALS_MUST_BE_DISCLOSED",
 ]
 
 FORBIDDEN_PATHS = [
