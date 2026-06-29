@@ -96,8 +96,8 @@ REQUIRED_CLONE_READY_PHRASES = [
     "AgentBuddy clone",
     "本地 Clone 启动检查",
     "MODELHUB_API_KEY",
-    "$HOME/.agents/skills",
-    "OpenClaw",
+    "Trae",
+    "Codex",
 ]
 
 FORBIDDEN_PATHS = [

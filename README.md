@@ -177,30 +177,29 @@ python3 --version
 npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest login --region cn
 ```
 
-安装整个空间下的 Skill 和 PM Agent：
+主支持路径是 Trae + Codex。
 
 ```bash
-npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest skill add skills.byted.org/mcs/pm -g -y
-npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add skills.byted.org/mcs/pm -g -y
+# Trae：Skill + Agent 直装
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest skill add skills.byted.org/mcs/pm -a trae --skill '*' -y
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add skills.byted.org/mcs/pm -a trae --agent pm-agent -y
+
+# Codex：Skill 直装；pm-agent.md 作为项目指令 / AGENTS.md 桥接
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest skill add skills.byted.org/mcs/pm -a codex --skill '*' -y
 ```
 
 当前 AgentBuddy target 兼容性：
 
-| 资产 | OpenClaw | Trae / Claude Code |
-| --- | --- | --- |
-| Skill tab | 支持，`skill add` 会安装到 OpenClaw | 支持 |
-| Agent tab `pm-agent` | 暂不支持直接 target，需要桥接 `pm-agent.md` | 支持 |
+| 资产 | Trae | Codex | 其他本地工具 |
+| --- | --- | --- | --- |
+| Skill tab | 支持直装 | 支持直装 | 手动安装 |
+| Agent tab `pm-agent` | 支持直装 | 使用 `pm-agent.md` 作为项目指令 / `AGENTS.md` 桥接 | 手动桥接 |
 
-OpenClaw bridge：
+Codex bridge：
 
-1. 先执行上面的 `skill add`，确保 8 个 Skill 安装到 OpenClaw。
-2. 用 AgentBuddy 把 `pm-agent.md` 安装到受支持 target，例如 Claude Code：
-
-```bash
-npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add skills.byted.org/mcs/pm -a claude-code --agent pm-agent -y
-```
-
-3. 将生成的 `pm-agent.md` 作为 OpenClaw 的 Agent / System 指令使用，例如复制到你的 OpenClaw agent 配置或在 OpenClaw 的项目 `AGENTS.md` 中引用。不要把 `pm-agent` 发布或安装成 Skill。
+1. 先执行 `skill add -a codex`，确保 8 个 Skill 安装到 Codex。
+2. 将 AgentBuddy 上的 `pm-agent.md` 作为 Codex 项目指令使用，推荐放入项目级 `AGENTS.md` 或本地系统指令。
+3. 不要把 `pm-agent` 发布或安装成 Skill；它仍然是 Agent 编排入口。
 
 安装后，Skill 通常位于：
 
@@ -208,12 +207,7 @@ npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add 
 $HOME/.agents/skills
 ```
 
-OpenClaw 这类本地 AI 工具如果不能直接读取 AgentBuddy 的全局目录，可以把 `$HOME/.agents/skills` 配置为技能目录，或把需要的目录复制到工具自己的 skill path，例如：
-
-```bash
-$HOME/.openclaw/skills
-$HOME/.openclaw/workspace/skills
-```
+其他本地 AI 工具不作为主支持路径。如果不能直接读取 AgentBuddy 的全局目录，可以把 `$HOME/.agents/skills` 配置为技能目录，或把需要的 Skill 目录复制到工具自己的 skill path。
 
 运行依赖：
 

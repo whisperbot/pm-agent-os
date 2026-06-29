@@ -232,7 +232,7 @@ npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add 
 
 ### 10.2 本地 AI 工具怎么接
 
-如果你使用 OpenClaw、Trae、Claude Code 或其他本地 AI 工具，目标是：
+如果你使用 Trae 或 Codex，目标是：
 
 > 从 AgentBuddy clone Skill / Agent 后，本地工具可以直接读取这些能力。
 
@@ -252,25 +252,24 @@ AgentBuddy 全局安装后的 Skill 通常在：
 $HOME/.agents/skills
 ```
 
-如果你的本地 AI 工具不能直接读取这个目录，把它配置为 Skill 目录，或复制到工具自己的目录。OpenClaw 常见目录包括：
+主支持路径：
 
 ```bash
-$HOME/.openclaw/skills
-$HOME/.openclaw/workspace/skills
+# Trae：Skill + Agent 直装
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest skill add skills.byted.org/mcs/pm -a trae --skill '*' -y
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add skills.byted.org/mcs/pm -a trae --agent pm-agent -y
+
+# Codex：Skill 直装；pm-agent.md 作为项目指令 / AGENTS.md 桥接
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest skill add skills.byted.org/mcs/pm -a codex --skill '*' -y
 ```
 
-注意：AgentBuddy 的 Skill 安装已经可以覆盖 OpenClaw；但 Agent tab 当前不支持把 `pm-agent` 直接安装到 OpenClaw。OpenClaw 用户需要采用桥接方式：
+Codex bridge：
 
-1. 用 `skill add` 安装 8 个 Skill；
-2. 用 AgentBuddy 把 `pm-agent.md` 安装到支持的 target，例如 Claude Code；
-3. 把生成的 `pm-agent.md` 作为 OpenClaw 的 Agent / System 指令使用，或在 OpenClaw 项目 `AGENTS.md` 中引用；
-4. 不要把 `pm-agent` 改装成 Skill，它仍然是 Agent 编排入口。
+1. 用 `skill add -a codex` 安装 8 个 Skill；
+2. 将 `pm-agent.md` 作为 Codex 项目指令使用，推荐放到项目级 `AGENTS.md` 或本地系统指令；
+3. 不要把 `pm-agent` 改装成 Skill，它仍然是 Agent 编排入口。
 
-示例：
-
-```bash
-npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add skills.byted.org/mcs/pm -a claude-code --agent pm-agent -y
-```
+其他本地 AI 工具不作为主支持路径。需要使用时，手动安装 8 个 Skill，并把 `pm-agent.md` 作为 Agent / System 指令桥接。
 
 运行时依赖：
 
