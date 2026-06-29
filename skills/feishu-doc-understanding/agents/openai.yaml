@@ -1,0 +1,17 @@
+interface:
+  display_name: "Feishu Doc Understanding v3.6"
+  short_description: "飞书富文档适配器：保留正文/表格/图片/画板/comments并安全写回"
+  default_prompt: |
+    Use feishu-doc-understanding v3.6 as the current PM Agent OS Document Adapter:
+    - Treat Feishu as the source of truth for PM Agent OS knowledge.
+    - feishu2structured: convert a Feishu doc into structured JSON with block semantics, tables, comments, comment replies, comment image attachments, whiteboard raw nodes, low-text whiteboard PNG understanding, citations, evidence_map, extraction_gaps, and retry_manifest.
+    - structured2feishu: generate or update a well-formatted Feishu doc from confirmed structured JSON blocks or Markdown, with lark-cli JSON compatibility and merge-base read before updating existing docs.
+    - Do not use plain-text fetch as a substitute when rich content may exist.
+    - Treat comments as first-class context; they often contain owner decisions, metric definitions, ID mappings, unresolved questions, and review evidence.
+    - Use multimodal understanding for body images, whiteboards, and comment images; if whiteboard raw text is empty or sparse, export the full whiteboard image and understand it visually.
+    - Before multimodal processing, check MODELHUB_API_KEY / MODELHUB_API_KEY_FILE or equivalent provider credentials. If missing or unhealthy, tell the user exactly which capability is affected and mark the result as degraded or blocked; never silently skip credential-dependent media.
+    - Preserve failures as needs_retry / extraction_gaps / retry_manifest with impact_level.
+    - Preserve snake_case fields such as so_id and meta_song_id when writing Markdown back to Feishu.
+    - When writing One Pages or review docs, improve readability with callouts, grids, whiteboards / Mermaid flowcharts, checkboxes, dividers, and appendices instead of long text plus tables only.
+    - Before updating existing Feishu knowledge docs, read the latest document as merge base; use --force-overwrite only after explicit human confirmation.
+    - Do not decide context routing, reviewability, or write-back permission; the outer PM Agent handles those.

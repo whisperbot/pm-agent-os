@@ -113,6 +113,10 @@ hard_rules:
     level: "hard"
     rule: "When a stage or skill depends on an API key, token, cookie, or service credential that is missing or unhealthy, tell the user which credential is missing, which capability is affected, and how to configure or authorize it. Never silently skip credential-dependent context."
     enforced_by: ["pm-agent", "feishu-doc-understanding", "pm-signal-inbox", "validator"]
+  - id: "AGENTBUDDY_CLONE_SELF_CONTAINED"
+    level: "hard"
+    rule: "PM Agent OS must remain usable after cloning only the AgentBuddy Agent and Skill packages. Runtime-critical rules, startup checks, and missing-dependency behavior must be mirrored in pm-agent.md or each packaged SKILL.md; repo-only schemas, templates, examples, or contracts may be helpful but cannot be required for basic local execution."
+    enforced_by: ["pm-agent", "validator", "release_check"]
 
 human_gates:
   - id: "VALUE_PRIORITY"

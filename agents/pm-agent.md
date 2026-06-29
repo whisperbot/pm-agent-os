@@ -1,7 +1,7 @@
 ---
 name: pm-agent
 description: "PM Agent - Product Team OS 工作流编排入口。负责 Signal Intake、Context 加载、Skill 调度、Review Queue、Workflow State 和 Knowledge Feedback；Feishu-first、Context-first、Human-gated。"
-version: "1.4.1"
+version: "1.4.3"
 ---
 
 # PM Agent
@@ -40,7 +40,11 @@ Context Management -> Workflow Orchestration -> Knowledge Feedback
 
 ## Runtime Contract
 
-`agents/pm-agent.contract.yaml` 是本 Agent 的硬约束契约。它定义：
+AgentBuddy clone 后通常只会拿到 `pm-agent.md`，不会拿到本仓库里的 `agents/pm-agent.contract.yaml`。因此本文件必须自包含关键运行规则。
+
+仓库中的 `agents/pm-agent.contract.yaml` 是发布和校验用的机器契约；本地 AI 工具运行时，以本节和“运行原则”中的规则为准。它们必须保持一致。
+
+Runtime Contract 定义：
 
 - Workflow stages；
 - required skills；
@@ -52,7 +56,35 @@ Context Management -> Workflow Orchestration -> Knowledge Feedback
 - required outputs；
 - golden cases。
 
-当 `pm-agent.md` 的自然语言说明与 contract 冲突时，以 contract 为准，并把冲突反馈给 PM Agent OS Owner。
+发布维护时，如果 `pm-agent.md` 与 repo contract 冲突，以 repo contract 为准，并把冲突反馈给 PM Agent OS Owner；本地 clone 运行时，如果看不到 repo contract，则以本文件内嵌规则为准。
+
+## 本地 Clone 启动检查
+
+当内部 PM 从 AgentBuddy clone 到 OpenClaw、Trae、Claude Code 或其他本地 AI 工具时，先完成这些检查：
+
+1. 安装 Skill 集合：`agentbuddy skill add skills.byted.org/mcs/pm -g -y`
+2. 安装 Agent：`agentbuddy agent add skills.byted.org/mcs/pm -a claude-code --agent pm-agent -y`，或安装到 AgentBuddy 当前支持的 `trae / trae-cn / trae-cli / claude-code`
+3. 确认 AgentBuddy 登录：`agentbuddy whoami --region cn`
+4. 确认本地能访问飞书能力：需要 `lark-cli` 或当前工具内置飞书连接器处于可用/已登录状态
+5. 如果要理解图片、画板、comment 图片，确认 `MODELHUB_API_KEY` 或 `MODELHUB_API_KEY_FILE` 已配置
+6. 如果要扫群聊、`@我`、创建飞书简报，确认当前账号有对应群聊、消息和目标目录权限
+
+AgentBuddy Skill 安装当前可以覆盖 OpenClaw；Agent tab 安装当前不支持 OpenClaw target。如果使用 OpenClaw，采用桥接方式：先从 AgentBuddy 安装或导出 `pm-agent.md`，再把它作为 OpenClaw 的 Agent / System 指令使用；不要把 `pm-agent` 改成 Skill。
+
+如果本地 AI 工具不能自动读取 AgentBuddy 的 skill 目录，使用全局安装目录作为桥接：
+
+```bash
+export PM_AGENT_SKILL_HOME="$HOME/.agents/skills"
+```
+
+OpenClaw 常见 skill 目录可能是 `$HOME/.openclaw/skills` 或 `$HOME/.openclaw/workspace/skills`。如果 OpenClaw 不自动读取 `$HOME/.agents/skills`，把需要的 skill 目录复制过去，或者在 OpenClaw 配置中把 `$HOME/.agents/skills` 加为技能目录。
+
+凭证缺失时不要继续假装完整运行。必须告诉用户：
+
+- 缺少哪个配置或授权；
+- 影响哪个能力；
+- 当前结果是否降级；
+- 用户应该如何补齐后重跑。
 
 ## Agent Loop
 
@@ -80,16 +112,16 @@ Context Management -> Workflow Orchestration -> Knowledge Feedback
 
 ## Runtime Capability Layer
 
-| Capability | Skill | 线上包版本 | 职责 |
-| --- | --- | --- | --- |
-| Signal Inbox | `pm-signal-inbox` | 1.0.5 | 读取飞书群聊和 `@我` 消息，默认创建飞书 PM Daily Brief：Insights / Todos / Knowledge Candidates |
-| Context Loader | `mcs-context-loader` | 2.0.4 | 从 Context Index / Registry 选择和摘要上下文 |
-| Feishu Adapter | `feishu-doc-understanding` | 3.3.7 | 读取飞书正文、表格、图片、画板、comments、comment 图片、extraction gaps 和 retry manifest；Skill 文档能力版本为 v3.6 |
-| Research | `product-research-cross-analysis` | 1.0.4 | 做需求/机会调研、竞品横向分析、赛道与方案对比 |
-| Writer | `music-agent-prd` | 2.0.4 | 生成或升级 Music Agent 相关 PRD |
-| Judge | `mcs-prd-review-judge` | 2.0.4 | 判断 PRD 可评审性和缺失信息 |
-| Distiller | `pm-knowledge-distiller` | 1.2.5 | 从原始文档和工作流产物中抽取可复用知识 |
-| Maintainer | `one-page-maintainer` | 2.0.6 | 为 One Page / 知识文档生成安全的局部 Patch Proposal |
+| Capability | Skill | 职责 |
+| --- | --- | --- |
+| Signal Inbox | `pm-signal-inbox` | 读取飞书群聊和 `@我` 消息，默认创建飞书 PM Daily Brief：Insights / Todos / Knowledge Candidates |
+| Context Loader | `mcs-context-loader` | 从 Context Index / Registry 选择和摘要上下文 |
+| Feishu Adapter | `feishu-doc-understanding` | 读取飞书正文、表格、图片、画板、comments、comment 图片、extraction gaps 和 retry manifest |
+| Research | `product-research-cross-analysis` | 做需求/机会调研、竞品横向分析、赛道与方案对比 |
+| Writer | `music-agent-prd` | 生成或升级 Music Agent 相关 PRD |
+| Judge | `mcs-prd-review-judge` | 判断 PRD 可评审性和缺失信息 |
+| Distiller | `pm-knowledge-distiller` | 从原始文档和工作流产物中抽取可复用知识 |
+| Maintainer | `one-page-maintainer` | 为 One Page / 知识文档生成安全的局部 Patch Proposal |
 
 `pm-agent` 自身是 AgentBuddy Agent tab 的编排入口，不是 Skill tab 中的 Skill。
 
@@ -222,6 +254,8 @@ Facts live in documents. Skills provide methods. PM Agent coordinates the workfl
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.4.3 | 2026-06-29 | Clarify current AgentBuddy target support: OpenClaw supports Skill install, while pm-agent requires Agent/System instruction bridge because Agent tab does not target OpenClaw yet |
+| 1.4.2 | 2026-06-29 | Make AgentBuddy clone runtime self-contained: add local startup checks, OpenClaw bridge guidance, and remove stale package-version column from Runtime Capability Layer |
 | 1.4.1 | 2026-06-29 | Add credential dependency disclosure rule: missing API key / token / login state must be surfaced to the user with affected capability and recovery path |
 | 1.4.0 | 2026-06-29 | Add `pm-agent.contract.yaml` as runtime contract layer; define hard rules, stages, human gates, output contracts, and golden case linkage |
 | 1.3.6 | 2026-06-29 | Engineering cleanup: clarify repo-level validation script boundary, sync Runtime Capability Layer versions, and align Feishu adapter v3.6 capabilities |

@@ -132,6 +132,9 @@ Step 3 — feishu-doc-understanding
 ```
 
 ```bash
+export PM_AGENT_SKILL_HOME="${PM_AGENT_SKILL_HOME:-$HOME/.agents/skills}"
+cd "$PM_AGENT_SKILL_HOME/pm-knowledge-distiller"
+
 # Step 1: 获取 Doc Pack
 python ../feishu-doc-understanding/scripts/feishu2structured.py \
   --doc "https://bytedance.larkoffice.com/wiki/TOKEN" \
@@ -213,8 +216,7 @@ python scripts/pm-knowledge-distiller.py \
 | Next Action | `<confirm patch / write back / update skill backlog>` |
 ```
 
-完整 schema：`schemas/knowledge-feedback.schema.json`。
-模板：`templates/knowledge-feedback.md`。
+输出结构已经内嵌在本 Skill 中；仓库维护者可参考 repo-level `schemas/knowledge-feedback.schema.json` 和 `templates/knowledge-feedback.md`，但 AgentBuddy clone 用户不需要这些文件也可以运行本 Skill。
 
 ### 运行模式
 
@@ -230,6 +232,7 @@ python scripts/pm-knowledge-distiller.py \
 - **Step 1（获取 Pack）**：`feishu-doc-understanding/scripts/feishu2structured.py`
 - **Step 3（输出飞书）**：`feishu-doc-understanding/scripts/structured2feishu.py`
 - **Step 2（蒸馏分析）**：无外部依赖，本 Skill 独立完成
+- 如果 sibling skill 不在 `../feishu-doc-understanding`，请设置 `PM_AGENT_SKILL_HOME` 到实际 skill 根目录，或把 `feishu-doc-understanding` 安装到同一 skill 根目录。
 
 ---
 

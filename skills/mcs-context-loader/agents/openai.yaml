@@ -1,0 +1,4 @@
+interface:
+  display_name: "MCS Context Loader"
+  short_description: "上下文路由器：从一句话需求判断该读哪些文档、缺什么、下一步用哪个Skill"
+  default_prompt: "Use $mcs-context-loader independently when a task needs context routing. Read the Context Registry / Feishu Context Index, classify task mode/module/scenario, choose Always-On and On-Demand context, check freshness/owners/write policy, then output a Context Loading Plan, missing context list, next Skill suggestions, and Workflow State Update. Do not write PRDs, judge reviewability, or update knowledge docs. If Context Index access, Feishu permission, or required context links are missing, disclose the missing dependency and route it to Review Queue instead of guessing the context."

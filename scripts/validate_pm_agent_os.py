@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -88,6 +89,15 @@ REQUIRED_HARD_RULE_IDS = [
     "NO_FULL_DOC_OVERWRITE_BY_DEFAULT",
     "COMMENTS_AND_VISUALS_ARE_CONTEXT",
     "MISSING_CREDENTIALS_MUST_BE_DISCLOSED",
+    "AGENTBUDDY_CLONE_SELF_CONTAINED",
+]
+
+REQUIRED_CLONE_READY_PHRASES = [
+    "AgentBuddy clone",
+    "本地 Clone 启动检查",
+    "MODELHUB_API_KEY",
+    "$HOME/.agents/skills",
+    "OpenClaw",
 ]
 
 FORBIDDEN_PATHS = [
@@ -204,6 +214,19 @@ def validate_pm_agent_contract(path: Path) -> list[str]:
     return errors
 
 
+def is_git_ignored(path: Path) -> bool:
+    git_dir = ROOT / ".git"
+    if not git_dir.exists():
+        return False
+    result = subprocess.run(
+        ["git", "check-ignore", "-q", str(path.relative_to(ROOT))],
+        cwd=ROOT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return result.returncode == 0
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Validate PM Agent OS repository structure.")
     parser.add_argument(
@@ -227,6 +250,11 @@ def main(argv: list[str] | None = None) -> int:
         path = ROOT / "agents" / agent
         if not path.exists():
             errors.append(f"missing AgentBuddy agent entry: {path}")
+            continue
+        agent_text = path.read_text(encoding="utf-8")
+        for phrase in REQUIRED_CLONE_READY_PHRASES:
+            if phrase not in agent_text:
+                errors.append(f"{path}: missing clone-ready runtime phrase {phrase!r}")
 
     for contract in REQUIRED_CONTRACTS:
         path = ROOT / "agents" / contract
@@ -285,6 +313,8 @@ def main(argv: list[str] | None = None) -> int:
     for skill in REQUIRED_SKILLS:
         skill_dir = ROOT / "skills" / skill
         skill_md = skill_dir / "SKILL.md"
+        if is_git_ignored(skill_md):
+            errors.append(f"{skill_md}: required skill is git-ignored; it will be missing from a clean clone")
         if not skill_md.exists():
             errors.append(f"missing skill: {skill_md}")
             continue

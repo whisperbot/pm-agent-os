@@ -1,0 +1,4 @@
+interface:
+  display_name: "MCS PRD Review Judge"
+  short_description: "独立Checker：判断PRD能否评审，输出P0阻断项、Owner追问和下一步"
+  default_prompt: "Use $mcs-prd-review-judge independently when a PM asks whether a PRD/brief/spec is review-ready. Load current Planning Pack, Review Standard, Judge Criteria, module One Page, and Doc Understanding Pack including comments and multimodal evidence when available. Lead with verdict, then value/OKR judgment, P0/P1 blockers, owner-routed Review Queue Items, evidence gaps, and Workflow State Update. Do not rewrite the PRD unless explicitly asked."

@@ -201,6 +201,7 @@ Runtime Capability 是 Agent 运行时调用的能力组件。Skill 是当前实
 - golden cases 必须覆盖坏情况，而不只是展示理想输出。
 - AgentBuddy Agent 包当前只允许一个 `.md` 文件，因此 contract 不随 Agent zip 分发；它通过仓库校验和 `pm-agent.md` 中的 Runtime Contract 摘要发挥约束作用。
 - API key / token / 登录态这类运行依赖必须在调用前或失败时显式暴露；缺失时要告诉用户影响的能力和补齐方式，不能静默跳过相关上下文。
+- 面向普通 PM 的 AgentBuddy clone 路径必须自包含：运行必需规则要写进 `pm-agent.md` 或 packaged `SKILL.md`，repo-only schema/template/contract 只能作为维护者校验资产，不能成为本地启动硬依赖。
 
 ## 8. Output 与 Feedback Signals
 

@@ -204,6 +204,8 @@ PM Agent OS 能不能好用，关键不在 Skill 写得多不多，而在团队�
 
 ## 10. 安装方式
 
+### 10.1 最短安装
+
 安装整个 MCS PM 空间下的 Skill：
 
 ```bash
@@ -227,6 +229,59 @@ npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add 
 - Skill tab 安装的是 `pm-signal-inbox`、`feishu-doc-understanding`、`music-agent-prd`、`mcs-prd-review-judge` 等原子能力；
 - Agent tab 安装的是 `pm-agent` 这个团队入口，它负责编排 Context、Skill、Review Queue、Workflow State 和 Knowledge Feedback；
 - 如果 Skill 更新了，Agent tab 里的 `pm-agent` 也要同步检查，避免入口说明仍然引用旧版本或旧流程。
+
+### 10.2 本地 AI 工具怎么接
+
+如果你使用 OpenClaw、Trae、Claude Code 或其他本地 AI 工具，目标是：
+
+> 从 AgentBuddy clone Skill / Agent 后，本地工具可以直接读取这些能力。
+
+先做启动检查：
+
+```bash
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest whoami --region cn
+which lark-cli
+python3 --version
+```
+
+如果 `whoami` 失败，先登录 AgentBuddy；如果 `lark-cli` 不存在或未登录，飞书读写类能力无法完整运行。
+
+AgentBuddy 全局安装后的 Skill 通常在：
+
+```bash
+$HOME/.agents/skills
+```
+
+如果你的本地 AI 工具不能直接读取这个目录，把它配置为 Skill 目录，或复制到工具自己的目录。OpenClaw 常见目录包括：
+
+```bash
+$HOME/.openclaw/skills
+$HOME/.openclaw/workspace/skills
+```
+
+注意：AgentBuddy 的 Skill 安装已经可以覆盖 OpenClaw；但 Agent tab 当前不支持把 `pm-agent` 直接安装到 OpenClaw。OpenClaw 用户需要采用桥接方式：
+
+1. 用 `skill add` 安装 8 个 Skill；
+2. 用 AgentBuddy 把 `pm-agent.md` 安装到支持的 target，例如 Claude Code；
+3. 把生成的 `pm-agent.md` 作为 OpenClaw 的 Agent / System 指令使用，或在 OpenClaw 项目 `AGENTS.md` 中引用；
+4. 不要把 `pm-agent` 改装成 Skill，它仍然是 Agent 编排入口。
+
+示例：
+
+```bash
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add skills.byted.org/mcs/pm -a claude-code --agent pm-agent -y
+```
+
+运行时依赖：
+
+| 你要做什么 | 需要配置什么 |
+| --- | --- |
+| 读飞书 PRD / One Page / comments | 飞书登录态和目标文档权限 |
+| 理解文档图片、画板、comment 图片 | `MODELHUB_API_KEY` 或 `MODELHUB_API_KEY_FILE` |
+| 扫群聊、`@我`、线程 | 飞书消息权限和对应群权限 |
+| 创建飞书简报或写回 One Page | 目标目录 / 文档 token 和写权限 |
+
+如果缺少 API key、token、cookie、登录态或权限，Agent 必须先提醒你缺什么、影响哪一步、怎么补齐，不能静默跳过。
 
 ## 11. 新 PM 的最短上手路径
 

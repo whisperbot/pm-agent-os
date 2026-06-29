@@ -159,6 +159,79 @@ Desktop 工作稿：
 
 ## 8. AgentBuddy 使用
 
+### 8.1 内部 PM 本地安装
+
+目标：内部 PM 不需要 clone 本仓库，只从 AgentBuddy 安装 Skill 和 Agent，就可以在本地 AI 工具里使用。
+
+前置检查：
+
+```bash
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest whoami --region cn
+which lark-cli
+python3 --version
+```
+
+如果 `whoami` 失败，先登录：
+
+```bash
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest login --region cn
+```
+
+安装整个空间下的 Skill 和 PM Agent：
+
+```bash
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest skill add skills.byted.org/mcs/pm -g -y
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add skills.byted.org/mcs/pm -g -y
+```
+
+当前 AgentBuddy target 兼容性：
+
+| 资产 | OpenClaw | Trae / Claude Code |
+| --- | --- | --- |
+| Skill tab | 支持，`skill add` 会安装到 OpenClaw | 支持 |
+| Agent tab `pm-agent` | 暂不支持直接 target，需要桥接 `pm-agent.md` | 支持 |
+
+OpenClaw bridge：
+
+1. 先执行上面的 `skill add`，确保 8 个 Skill 安装到 OpenClaw。
+2. 用 AgentBuddy 把 `pm-agent.md` 安装到受支持 target，例如 Claude Code：
+
+```bash
+npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add skills.byted.org/mcs/pm -a claude-code --agent pm-agent -y
+```
+
+3. 将生成的 `pm-agent.md` 作为 OpenClaw 的 Agent / System 指令使用，例如复制到你的 OpenClaw agent 配置或在 OpenClaw 的项目 `AGENTS.md` 中引用。不要把 `pm-agent` 发布或安装成 Skill。
+
+安装后，Skill 通常位于：
+
+```bash
+$HOME/.agents/skills
+```
+
+OpenClaw 这类本地 AI 工具如果不能直接读取 AgentBuddy 的全局目录，可以把 `$HOME/.agents/skills` 配置为技能目录，或把需要的目录复制到工具自己的 skill path，例如：
+
+```bash
+$HOME/.openclaw/skills
+$HOME/.openclaw/workspace/skills
+```
+
+运行依赖：
+
+| 能力 | 需要什么 | 缺失时行为 |
+| --- | --- | --- |
+| 读写飞书文档 | `lark-cli` 或本地工具内置飞书连接器；账号有目标文档权限 | 明确提示飞书登录/权限缺失，不宣称已读完整 |
+| 理解图片、画板、comment 图片 | `MODELHUB_API_KEY` 或 `MODELHUB_API_KEY_FILE` | 明确提示 key 缺失，输出 degraded / blocked 和 extraction gaps |
+| 扫群聊 / `@我` | Feishu/Lark 消息权限和对应会话权限 | 明确提示 chat/message 权限缺失 |
+| 创建飞书简报 | 目标目录 token 或默认写入权限 | 明确提示写入目标缺失，改为返回 Feishu-ready Markdown |
+
+建议把 ModelHub key 放在本地文件，并用环境变量引用，不要写进 Skill、飞书文档或聊天记录：
+
+```bash
+export MODELHUB_API_KEY_FILE="$HOME/.pm-agent-os/modelhub_api_key"
+```
+
+### 8.2 安装、查看与发布
+
 安装整个空间下的 Skill：
 
 ```bash
