@@ -39,7 +39,7 @@
 | --- | --- | --- | --- | --- |
 | mcs-context-loader | 选择上下文 | done | Source brief | Context Loading Plan |
 | feishu-doc-understanding | 读取飞书文档 | done | Feishu URL | Doc Understanding Pack |
-| music-agent-prd | 生成 PRD / P0 问题 | running | Context Pack | PRD Draft |
+| music-agent-prd | 执行 Clarify Gate / 生成 PRD | running | Context Pack | Requirement Brief / PRD Draft |
 | mcs-prd-review-judge | 判断可评审性 | not_started | PRD Draft | Review Package |
 
 ## 5. Outputs
@@ -47,7 +47,7 @@
 | 类型 | 标题 | 链接 | 状态 | 说明 |
 | --- | --- | --- | --- | --- |
 | requirement_brief | Requirement Brief | `<url>` | ready |  |
-| prd | PRD v1.0 | `<url>` | draft |  |
+| prd | PRD v1.0 | `<url>` | blocked_until_clarify_gate_passes | P0 信息不足时不得创建 |
 | review_package | Review Package | `<url>` | pending |  |
 | execution_decision | Execution Decision | `<url>` | pending |  |
 | patch_proposal | One Page Patch | `<url>` | pending |  |

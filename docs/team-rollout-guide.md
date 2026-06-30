@@ -52,8 +52,8 @@
 请按 PM Agent OS 流程推进：
 1. 读取 Context Registry；
 2. 创建 Workflow State；
-3. 输出 P0 待确认问题；
-4. 信息足够后生成 PRD；
+3. 执行 Clarify Gate，输出 P0 待确认问题；
+4. Clarify Gate 通过后生成 PRD；
 5. 调用 Judge 判断是否可评审；
 6. 评审后生成 Knowledge Feedback。
 ```

@@ -1,13 +1,13 @@
 ---
 name: music-agent-prd
-description: "Use when an MCS PM needs to draft, revise, or upgrade a review-ready PRD for Music Agent requirements across AutoCut, CapCut AI playlists, Sound FX tabs, Short Drama dubbing/music, TikTok Live highlight music, TikTok Edit Pro, or Music Agent capability planning. Loads MCS Context Index and the Feishu `[One Page] Music Agent` instead of storing changing domain facts in the skill."
+description: "Use when an MCS PM needs to clarify, draft, revise, or upgrade a Music Agent requirement across AutoCut, CapCut AI playlists, Sound FX tabs, Short Drama dubbing/music, TikTok Live highlight music, TikTok Edit Pro, or capability planning. Runs Clarify Gate first; if P0 facts are missing, outputs Requirement Brief and P0 questions instead of PRD. Loads MCS Context Index and the Feishu `[One Page] Music Agent` instead of storing changing domain facts in the skill."
 ---
 
 # Music Agent PRD
 
 ## 在 PM Agent OS 中的定位
 
-本 Skill 是 `Create` 工作模式下的 **领域 Writer**。它负责把 Music Agent 相关需求写成 PRD / 方案 / 评审材料，但不负责维护最终 Workflow State，也不负责判断自己是否可评审。
+本 Skill 是 `Create` 工作模式下的 **领域 Writer**。它先执行 Clarify Gate；P0 信息不足时只输出 Requirement Brief / P0 Questions，P0 信息足够后才把 Music Agent 相关需求写成 PRD / 方案 / 评审材料。它不负责维护最终 Workflow State，也不负责判断自己是否可评审。
 
 外层 `pm-agent` 应在调用本 Skill 前完成：
 
@@ -27,6 +27,7 @@ description: "Use when an MCS PM needs to draft, revise, or upgrade a review-rea
 
 | 功能 | 说明 | 产物 |
 | --- | --- | --- |
+| Clarify Gate | 写 PRD 前判断 P0 信息是否足够；不足时只输出 Requirement Brief 和 P0 问题 | Clarify Gate Verdict |
 | 需求澄清 | 把一句话需求、业务文档或评审讨论变成 Music Agent 场景下的结构化问题 | 已知信息 / 合理假设 / P0 问题 |
 | 领域写作 | 基于 `[One Page] Music Agent`、`[AI]` Planning Pack、PRD Template 和按需加载的 Personal Log 生成 PRD / 方案 | PRD v0.x / v1.0 |
 | 场景适配 | 区分文本歌单、Sound FX、AutoCut、Short Drama、Live、Edit Pro、能力建设等不同场景 | Scenario-specific PRD |
@@ -34,7 +35,7 @@ description: "Use when an MCS PM needs to draft, revise, or upgrade a review-rea
 | 评测设计 | 设计离线评测、LLM Judge、人工评估、在线实验、badcase 和护栏指标 | Evaluation Plan |
 | 缺口路由 | 当事实不足时，不硬写评审稿，而是把 P0 问题交给外层 Agent 进入 Review Queue | Review Queue Items |
 
-一句话：这个 Skill 是 Music Agent 领域 Writer，负责“把上下文写成好 PRD”，但不保存动态领域事实，也不自判可评审。
+一句话：这个 Skill 是 Music Agent 领域 Writer，负责“把上下文写成好 PRD”。但它必须先通过 Clarify Gate；P0 信息不足时只输出澄清产物，不伪装成 PRD。
 
 ## 独立使用契约
 
@@ -99,10 +100,26 @@ description: "Use when an MCS PM needs to draft, revise, or upgrade a review-rea
    - Personal Log 只在需要历史 PRD、反例和复盘线索时按需读取；
    - Template 用于输出结构。
 
-3. **做信息完整性判断**
+3. **做 Clarify Gate / 信息完整性判断**
    - 先输出 `已知信息 / 合理假设 / P0 待确认问题`；
-   - P0 缺口未补齐时，不要生成“可评审 PRD”；
+   - P0 缺口未补齐时，不要生成 `PRD v0.x`、`PRD v1.0` 或“可评审 PRD”；
+   - 不要用 PRD 标题包装不完整信息；此时产物命名为 `Requirement Brief` / `Clarification Brief`；
    - 每个 P0 问题必须能改变 PRD 结论。
+
+### Clarify Gate 硬规则
+
+以下任一 P0 信息缺失时，本 Skill 必须停留在 `clarify`，只输出 Requirement Brief、P0 Questions 和 Review Queue，不进入 PRD 写作：
+
+| P0 信息 | 说明 |
+| --- | --- |
+| 用户故事 / 体验链路 | 面向用户体验的需求必须有目标用户、入口、关键操作路径；如果缺截图或界面说明，向 PM 索取 |
+| 范围边界 | 国家 / region、业务线、Tab / 场景、一期范围、不做范围 |
+| 价值论证 | 用户价值、业务价值、效率价值、能力复用、OKR / 策略关联 |
+| 数据与评测 | 现状数据、目标指标、实验方案、离线评测 / 人工评估 / LLM Judge 口径 |
+| XFN Owner | PM、业务方、RD、算法、DS、OP、QA、Legal / 合规的责任边界 |
+| 风险与回滚 | 版权、地区、模型、内容安全、发布灰度、回滚策略 |
+
+如果用户明确要求“直接写 PRD”，但上述 P0 信息缺失，必须回复：当前不能生成 PRD，只能生成 Clarification Brief；并说明哪些信息会改变 PRD 结论。
 
 4. **完成价值论证**
    - 用户价值；
@@ -134,8 +151,8 @@ description: "Use when an MCS PM needs to draft, revise, or upgrade a review-rea
 
 | 状态 | 输出 |
 | --- | --- |
-| 信息不足 | 已知信息 / 合理假设 / P0 待确认问题 |
-| 可形成方向稿 | PRD v0.x，明确不可评审项 |
+| 信息不足 | Requirement Brief / Clarification Brief + 已知信息 / 合理假设 / P0 待确认问题；不输出 PRD |
+| Clarify Gate 通过但仍有 P1/P2 风险 | PRD v0.x，明确不可评审项 |
 | 可评审 | PRD v1.0 / 评审稿 + 自检结果 |
 | 改稿 | 按用户指定版本局部修改，并说明改动点 |
 
@@ -171,6 +188,7 @@ description: "Use when an MCS PM needs to draft, revise, or upgrade a review-rea
 - 不要把所有 Music Agent 场景套同一个模板；
 - 不要忽略飞书图片、表格、嵌入 Sheet、画板和 comments；
 - 不要在 P0 缺口未补齐时宣称可正式评审；
+- 不要在 P0 信息不足时输出 PRD v0.x / v1.0，也不要把 Clarification Brief 命名为 PRD；
 - 不要把飞书 One Page 全文复制进 PRD 正文。
 
 ## English

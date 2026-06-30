@@ -28,8 +28,8 @@ PM Agent OS 不是“让 AI 帮你写 PRD”，而是：
 1. 读取 Context Registry / Context Index；
 2. 加载必要上下文；
 3. 创建或更新 Workflow State；
-4. 先输出 P0 待确认问题和 Review Queue；
-5. 信息足够后生成 PRD；
+4. 先执行 Clarify Gate，输出 P0 待确认问题和 Review Queue；
+5. Clarify Gate 通过后生成 PRD；
 6. 调用 Judge 判断是否可评审；
 7. 评审或实验后生成 Knowledge Feedback。
 ```
@@ -70,7 +70,7 @@ python3 scripts/new_requirement_workspace.py \
 | 不知道该怎么推进一个需求 | `pm-agent` |
 | 判断该加载哪些上下文 | `mcs-context-loader` |
 | 读取飞书富内容 | `feishu-doc-understanding` |
-| 写 Music Agent PRD | `music-agent-prd` |
+| 写 Music Agent PRD | `music-agent-prd`，但必须先通过 Clarify Gate |
 | 判断 PRD 是否可评审 | `mcs-prd-review-judge` |
 | 从 PRD/实验/复盘沉淀知识 | `pm-knowledge-distiller` |
 | 确认后更新 One Page | `one-page-maintainer` |

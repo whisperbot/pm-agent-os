@@ -15,7 +15,7 @@
 
 | 类型 | 标题 | 链接 | 状态 | 说明 |
 | --- | --- | --- | --- | --- |
-| PRD v1.0 | `<title>` | `<url>` | reviewed |  |
+| Requirement Brief / PRD v1.0 | `<title>` | `<url>` | clarify/reviewed | P0 未补齐时只登记 Requirement Brief，不包装成 PRD |
 | Strategy Suggestions | `<title>` | `<url>` | accepted/rejected |  |
 | Execution Decision | `<title>` | `<url>` | decided |  |
 
@@ -29,11 +29,13 @@
 
 ## 4. Patch Proposals
 
-| Target Context | 目标位置 | 类型 | 建议更新 | 证据 | Owner | 状态 |
+| Target Context | 目标位置 | 类型 | 建议更新 | 证据 | Owner | Feedback State |
 | --- | --- | --- | --- | --- | --- | --- |
-| One Page | `<section>` | add/update/deprecate | `<proposal>` | `<evidence>` | `<owner>` | proposed |
-| Personal Log | `<section>` | add/update/deprecate | `<proposal>` | `<evidence>` | `<owner>` | proposed |
-| Review Standard | `<section>` | update | `<proposal>` | `<evidence>` | `<owner>` | proposed |
+| One Page | `<section>` | add/update/deprecate | `<proposal>` | `<evidence>` | `<owner>` | proposal_only |
+| Personal Log | `<section>` | add/update/deprecate | `<proposal>` | `<evidence>` | `<owner>` | proposal_only |
+| Review Standard | `<section>` | update | `<proposal>` | `<evidence>` | `<owner>` | needs_owner_confirmation |
+
+> 默认 `proposal_only`，不写回正式知识库。只有 Owner 明确确认目标文档、目标章节、变更内容、证据和影响范围后，才进入 `writeback_confirmed` 并交给 `one-page-maintainer`。
 
 ## 5. Skill Improvement Backlog
 

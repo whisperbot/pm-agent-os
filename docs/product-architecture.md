@@ -132,7 +132,7 @@ Agent Loop 不是全自动循环。它包含 Human-in-the-loop：
 | --- | --- | --- |
 | Clarify | 把模糊需求变成结构化问题/需求 | Requirement Brief、P0 Questions |
 | Explore | 做机会分析、方案对比、价值判断 | Strategy Suggestions、Scope Options |
-| Create | 生成 PRD、方案、评审材料 | PRD v1.0、Review Package |
+| Create | Clarify Gate 通过后生成 PRD、方案、评审材料 | PRD v1.0、Review Package |
 | Learn | 从需求、评审、实验中抽取知识 | One Page Patch、Skill Backlog |
 
 ### 5.3 Workflow State
@@ -174,7 +174,7 @@ Runtime Capability 是 Agent 运行时调用的能力组件。Skill 是当前实
 | Signal Intake | `pm-signal-inbox` | 读取群聊、`@我`、会议纪要、邮件和评论，提取可推进的 PM Signal |
 | Loader | `mcs-context-loader` | 读取 Context Registry / Index，选择上下文 |
 | Document Understanding | `feishu-doc-understanding` | 读取/写回飞书富内容，保留表格、图片、画板、引用 |
-| Writer | `music-agent-prd` | 生成领域 PRD / 方案 / 评审材料 |
+| Writer | `music-agent-prd` | 先执行 Clarify Gate，再生成领域 PRD / 方案 / 评审材料 |
 | Judge | `mcs-prd-review-judge` | 判断 PRD 是否可评审，输出 P0/P1 缺口 |
 | Distiller | `pm-knowledge-distiller` | 从 PRD/实验/复盘中抽取知识 |
 | Maintainer | `one-page-maintainer` | 生成并确认知识库局部更新 |
@@ -210,7 +210,7 @@ Runtime Capability 是 Agent 运行时调用的能力组件。Skill 是当前实
 PM Agent 当次工作直接产物：
 
 - Requirement Brief；
-- PRD v1.0；
+- Clarify Gate 通过后的 PRD v1.0；
 - Strategy Suggestions；
 - Review Package；
 - Execution Decision；

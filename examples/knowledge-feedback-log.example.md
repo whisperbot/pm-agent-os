@@ -13,7 +13,7 @@
 
 | 类型 | 标题 | 链接 | 状态 | 说明 |
 | --- | --- | --- | --- | --- |
-| PRD v1.0 | CapCut Sound FX AI Playlist PRD | `<url>` | pending_review | 当前仍有 P0 待补 |
+| Requirement Brief | CapCut Sound FX AI Playlist Brief | `<url>` | clarify | 当前仍有 P0 待补，尚未生成 PRD |
 | Strategy Suggestions | Sound FX AI Playlist Scope Suggestions | `<url>` | pending | 等价值判断确认 |
 | Execution Decision | Vibe Coding vs Incremental Build | `<url>` | pending | 等 PRD 可评审后判断 |
 
@@ -27,11 +27,11 @@
 
 ## 4. Patch Proposals
 
-| Target Context | 目标位置 | 类型 | 建议更新 | 证据 | Owner | 状态 |
+| Target Context | 目标位置 | 类型 | 建议更新 | 证据 | Owner | Feedback State |
 | --- | --- | --- | --- | --- | --- | --- |
-| [One Page] Music Agent | 场景矩阵 / CapCut Sound FX | add | 增加 Sound FX Tab 作为文本模态 AI 歌单应用场景 | PRD + Review Comments | Music Agent PM Owner | proposed |
-| Personal Log | Sound FX AI Playlist | add | 增加 PRD 历史记录、常见 P0 追问和反例 | PRD v1.0 | Music Agent PM Owner | proposed |
-| Review Standard | 数据与实验 | update | 补充 AI 歌单类需求必须说明实验国家、主指标、护栏指标 | Judge Result | Team Lead | proposed |
+| [One Page] Music Agent | 场景矩阵 / CapCut Sound FX | add | 增加 Sound FX Tab 作为文本模态 AI 歌单应用场景 | Requirement Brief + Review Comments | Music Agent PM Owner | proposal_only |
+| Personal Log | Sound FX AI Playlist | add | 增加需求澄清历史、常见 P0 追问和反例 | Requirement Brief | Music Agent PM Owner | proposal_only |
+| Review Standard | 数据与实验 | update | 补充 AI 歌单类需求必须说明实验国家、主指标、护栏指标 | Judge Result | Team Lead | needs_owner_confirmation |
 
 ## 5. Skill Improvement Backlog
 

@@ -29,7 +29,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["target_context_id", "target_url", "change_type", "proposal", "owner", "status"],
+        "required": ["target_context_id", "target_url", "change_type", "proposal", "owner", "feedback_state"],
         "properties": {
           "target_context_id": { "type": "string" },
           "target_url": { "type": "string" },
@@ -41,9 +41,9 @@
           "proposal": { "type": "string" },
           "evidence": { "type": "array", "items": { "type": "string" } },
           "owner": { "type": "string" },
-          "status": {
+          "feedback_state": {
             "type": "string",
-            "enum": ["proposed", "confirmed", "written", "rejected", "blocked"]
+            "enum": ["proposal_only", "needs_owner_confirmation", "writeback_confirmed", "written", "rejected", "blocked"]
           }
         }
       }

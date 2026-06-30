@@ -73,6 +73,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     },
 }
 
+BRIEF_SECTION_LIMIT = 5
+
 
 TOPIC_RULES: list[dict[str, Any]] = [
     {
@@ -684,7 +686,8 @@ def render_brief_items(topics: list[dict[str, Any]]) -> str:
     if not topics:
         return "- 无明确信号。\n"
     rows = []
-    for topic in topics[:5]:
+    visible_topics = topics[: BRIEF_SECTION_LIMIT - 1] if len(topics) > BRIEF_SECTION_LIMIT else topics[:BRIEF_SECTION_LIMIT]
+    for topic in visible_topics:
         rows.append(
             "- **{topic}**：{conclusion} 来源：{sources}".format(
                 topic=md_escape(topic["title"]),
@@ -692,8 +695,8 @@ def render_brief_items(topics: list[dict[str, Any]]) -> str:
                 sources=brief_sources(topic),
             )
         )
-    if len(topics) > 5:
-        rows.append(f"- 另有 {len(topics) - 5} 个低优先级 topic，保留在 JSON 详情中。")
+    if len(topics) > BRIEF_SECTION_LIMIT:
+        rows.append(f"- 另有 {len(topics) - len(visible_topics)} 个低优先级 topic，保留在 JSON 详情中。")
     return "\n".join(rows) + "\n"
 
 
@@ -702,7 +705,8 @@ def render_brief_todos(topics: list[dict[str, Any]]) -> str:
     if not todo_topics:
         return "- 无需要你关注的 TODO。\n"
     rows = []
-    for topic in todo_topics[:5]:
+    visible_topics = todo_topics[: BRIEF_SECTION_LIMIT - 1] if len(todo_topics) > BRIEF_SECTION_LIMIT else todo_topics[:BRIEF_SECTION_LIMIT]
+    for topic in visible_topics:
         priority = "P1" if topic["counts"]["action"] or topic["counts"]["requirement"] else "P2"
         rows.append(
             "- **{priority}｜{topic}**：{todo} 来源：{sources}".format(
@@ -712,8 +716,8 @@ def render_brief_todos(topics: list[dict[str, Any]]) -> str:
                 sources=brief_sources(topic),
             )
         )
-    if len(todo_topics) > 5:
-        rows.append(f"- 另有 {len(todo_topics) - 5} 个 TODO，保留在 JSON 详情中。")
+    if len(todo_topics) > BRIEF_SECTION_LIMIT:
+        rows.append(f"- 另有 {len(todo_topics) - len(visible_topics)} 个 TODO，保留在 JSON 详情中。")
     return "\n".join(rows) + "\n"
 
 
@@ -726,7 +730,8 @@ def render_brief_knowledge(topics: list[dict[str, Any]]) -> str:
     if not knowledge_topics:
         return "- 暂无可补充到知识库的内容。\n"
     rows = []
-    for topic in knowledge_topics[:5]:
+    visible_topics = knowledge_topics[: BRIEF_SECTION_LIMIT - 1] if len(knowledge_topics) > BRIEF_SECTION_LIMIT else knowledge_topics[:BRIEF_SECTION_LIMIT]
+    for topic in visible_topics:
         rows.append(
             "- **{target}**：{conclusion} 来源：{sources}".format(
                 target=md_escape(topic["target_context"]),
@@ -734,8 +739,8 @@ def render_brief_knowledge(topics: list[dict[str, Any]]) -> str:
                 sources=brief_sources(topic),
             )
         )
-    if len(knowledge_topics) > 5:
-        rows.append(f"- 另有 {len(knowledge_topics) - 5} 条知识候选，保留在 JSON 详情中。")
+    if len(knowledge_topics) > BRIEF_SECTION_LIMIT:
+        rows.append(f"- 另有 {len(knowledge_topics) - len(visible_topics)} 条知识候选，保留在 JSON 详情中。")
     return "\n".join(rows) + "\n"
 
 
@@ -786,14 +791,22 @@ def render_feishu_doc_xml(signals: list[dict[str, Any]], title: str | None = Non
         today = dt.datetime.now(tzinfo(DEFAULT_CONFIG["timezone"])).strftime("%Y-%m-%d")
         title = f"{title_prefix} - {today}"
 
+    visible_topics = topics[: BRIEF_SECTION_LIMIT - 1] if len(topics) > BRIEF_SECTION_LIMIT else topics[:BRIEF_SECTION_LIMIT]
+    visible_todo_topics = todo_topics[: BRIEF_SECTION_LIMIT - 1] if len(todo_topics) > BRIEF_SECTION_LIMIT else todo_topics[:BRIEF_SECTION_LIMIT]
+    visible_knowledge_topics = (
+        knowledge_topics[: BRIEF_SECTION_LIMIT - 1] if len(knowledge_topics) > BRIEF_SECTION_LIMIT else knowledge_topics[:BRIEF_SECTION_LIMIT]
+    )
+
     insight_items = [
         "<b>{topic}</b>：{conclusion} 来源：{source}".format(
             topic=xml_escape(topic["title"]),
             conclusion=xml_escape(trim(topic.get("candidate_conclusion") or topic["insight"], 110)),
             source=brief_sources_xml(topic),
         )
-        for topic in topics[:5]
+        for topic in visible_topics
     ]
+    if len(topics) > BRIEF_SECTION_LIMIT:
+        insight_items.append(f"另有 {len(topics) - len(visible_topics)} 个低优先级 topic，保留在 JSON 详情中。")
     todo_items = [
         "<b>{priority}｜{topic}</b>：{todo} 来源：{source}".format(
             priority="P1" if topic["counts"]["action"] or topic["counts"]["requirement"] else "P2",
@@ -801,16 +814,20 @@ def render_feishu_doc_xml(signals: list[dict[str, Any]], title: str | None = Non
             todo=xml_escape(trim(topic["todo"], 110)),
             source=brief_sources_xml(topic),
         )
-        for topic in todo_topics[:5]
+        for topic in visible_todo_topics
     ]
+    if len(todo_topics) > BRIEF_SECTION_LIMIT:
+        todo_items.append(f"另有 {len(todo_topics) - len(visible_todo_topics)} 个 TODO，保留在 JSON 详情中。")
     knowledge_items = [
         "<b>{target}</b>：{conclusion} 来源：{source}".format(
             target=xml_escape(topic["target_context"]),
             conclusion=xml_escape(trim(topic.get("candidate_conclusion") or topic["insight"], 110)),
             source=brief_sources_xml(topic),
         )
-        for topic in knowledge_topics[:5]
+        for topic in visible_knowledge_topics
     ]
+    if len(knowledge_topics) > BRIEF_SECTION_LIMIT:
+        knowledge_items.append(f"另有 {len(knowledge_topics) - len(visible_knowledge_topics)} 条知识候选，保留在 JSON 详情中。")
 
     return "\n".join(
         [

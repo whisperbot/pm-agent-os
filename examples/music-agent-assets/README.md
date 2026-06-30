@@ -42,8 +42,8 @@ mcs-context-loader
 2. 读取 `music-agent-one-page.md`，获得模块定义、能力边界和必填信息。
 3. 按场景读取 `scenario-packs.md` 的对应章节。
 4. 按需读取 `music-agent-personal-log.md`，只作为历史案例和反例参考，不作为稳定事实源。
-5. 调用 `music-agent-prd` 生成 PRD / 方案 / P0 问题。
-6. 调用 `mcs-prd-review-judge` 做 Maker / Checker 分离。
+5. 调用 `music-agent-prd` 执行 Clarify Gate；P0 信息不足时只输出 Requirement Brief / P0 问题。
+6. Clarify Gate 通过后生成 PRD / 方案，再调用 `mcs-prd-review-judge` 做 Maker / Checker 分离。
 
 ### 做知识沉淀
 

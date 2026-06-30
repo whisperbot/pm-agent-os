@@ -30,6 +30,8 @@ Available channels:
   - `需要关注的结论 / Insights`
   - `需要你关注的 TODO`
   - `可以补充到知识库的内容`
+- Each reader-facing section must contain at most 5 items; overflow stays in JSON / expanded details.
+- Output must summarize at topic level, not paste individual chat messages.
 - Each important item must cite source channel or message evidence.
 - Noise and system messages must not become TODO by default.
 - Knowledge candidates must route to `Knowledge Feedback`, not directly to One Page.

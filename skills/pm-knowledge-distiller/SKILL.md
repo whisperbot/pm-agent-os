@@ -7,7 +7,7 @@ description: "PM domain knowledge engine. Feishu-first: reads source PRDs, doc i
 
 ## 在 PM Agent OS 中的定位
 
-本 Skill 是 `Learn` 工作模式下的 **Knowledge Feedback Engine**。它不只是从 PRD 中抽取 One Page 更新点，还要把一次需求的 Output 与 Feedback Signals 转成可确认、可追踪、可回写的知识沉淀。
+本 Skill 是 `Learn` 工作模式下的 **Knowledge Feedback Engine**。它不只是从 PRD 中抽取 One Page 更新点，还要把一次需求的 Output 与 Feedback Signals 转成可确认、可追踪的知识更新建议。它默认不写回正式知识库。
 
 它的标准输出是：
 
@@ -26,7 +26,7 @@ description: "PM domain knowledge engine. Feishu-first: reads source PRDs, doc i
 | Human Edit Diff | 将新材料与当前飞书 One Page 的人类编辑结果对比，只输出增量建议和冲突项 | Human-reviewed Patch Proposal |
 | 风格提取 | 从作者 PRD 和修改历史中提取可复用写作风格 | Style Context Patch |
 | Skill 反哺 | 识别本次链路暴露的 Skill 缺陷，比如漏读 comments、模板不适用、Judge 标准缺失 | Skill Improvement Backlog |
-| 写回准备 | 在 Owner 确认后，把写回任务交给 `one-page-maintainer` 或 Feishu 写回管道 | Write-back Proposal |
+| 写回准备 | 把确认后的写回任务交给 `one-page-maintainer`；本 Skill 不直接写回 | Write-back Handoff |
 | 文档集 One Page | 从一个索引文档和多篇原子文档中蒸馏领域 One Page，保留 Evidence Map、Review Queue 和摄取覆盖 | One Page Draft / Review Log |
 
 一句话：这个 Skill 负责“把一次项目经验变成可确认的知识更新”，不负责 runtime 写 PRD，也不绕过 Owner 直接改知识库。
@@ -50,7 +50,7 @@ description: "PM domain knowledge engine. Feishu-first: reads source PRDs, doc i
 2. **交叉校验**：与现有 `[One Page]` 对比，检测冲突和缺口
 3. **风格提取**：从作者文档中提取写作风格 → Personal Style Context
 4. **学习沉淀**：跨文档聚合 → Judge Criteria / Principle / Example 候选
-5. **输出更新**：默认输出飞书文档（One Page patch / Personal Log patch），由人工确认后合并
+5. **输出更新建议**：默认输出 Knowledge Feedback Log / Patch Proposal，由人工确认后再交给 `one-page-maintainer` 写回
 
 ### Feishu-first 知识规则
 
@@ -60,7 +60,7 @@ description: "PM domain knowledge engine. Feishu-first: reads source PRDs, doc i
 - 人在飞书中的编辑优先级高于 AI 草稿、旧 snapshot、历史对话和 Skill 旧说明。蒸馏同一领域的后续材料时，必须读取当前 One Page，并把人的最新编辑作为对比基线。
 - 如果新材料与当前飞书 One Page / Style Context 冲突，输出冲突说明和 patch proposal，不直接改写结论。
 - 如果建议修改人已编辑过的结论、结构、命名或判断，必须说明为什么改、依据是什么、影响哪些章节，并把该项标记为 `needs_owner_confirmation`。
-- 写回前必须经过 Human Review Gate；确认目标文档、更新位置、变更内容和影响范围后，才能局部写回。
+- 写回前必须经过 Human Review Gate；确认目标文档、更新位置、变更内容和影响范围后，才能交给 `one-page-maintainer` 局部写回。本 Skill 不直接调用写回。
 
 ### 与 feishu-doc-understanding 的关系
 
@@ -70,7 +70,7 @@ feishu-doc-understanding          pm-knowledge-distiller
 │ 通用文档管道          │          │ PM 领域知识引擎            │
 │                     │          │                          │
 │ feishu2structured   │──Pack──→│ 蒸馏 → 校验 → 风格 → 学习   │
-│ structured2feishu   │←─XML────│ (默认输出飞书文档)          │
+│ structured2feishu   │←─XML────│ (默认输出 patch proposal)   │
 └─────────────────────┘          └──────────────────────────┘
 ```
 
@@ -198,8 +198,14 @@ python scripts/pm-knowledge-distiller.py \
 
 ## 3. Patch Proposals
 
-| Target Context | 目标位置 | 类型 | 建议更新 | 证据 | Owner | 状态 |
+| Target Context | 目标位置 | 类型 | 建议更新 | 证据 | Owner | Feedback State |
 | --- | --- | --- | --- | --- | --- | --- |
+
+Feedback State 只能是：
+
+- `proposal_only`：默认状态，只提出建议，不写回；
+- `needs_owner_confirmation`：需要 Owner 判断后才能进入写回；
+- `writeback_confirmed`：用户已明确确认目标文档、目标章节、变更内容、证据和影响范围，可交给 `one-page-maintainer`。
 
 ## 4. Skill Improvement Backlog
 
@@ -211,9 +217,9 @@ python scripts/pm-knowledge-distiller.py \
 | 字段 | 内容 |
 | --- | --- |
 | Stage | `knowledge_feedback` |
-| Status | `waiting_for_human / ready / done / blocked` |
+| Status | `proposal_only / waiting_for_human / blocked` |
 | Agent Loop Verdict | `pass / iterate / blocked` |
-| Next Action | `<confirm patch / write back / update skill backlog>` |
+| Next Action | `<confirm patch / hand off to one-page-maintainer / update skill backlog>` |
 ```
 
 输出结构已经内嵌在本 Skill 中；仓库维护者可参考 repo-level `schemas/knowledge-feedback.schema.json` 和 `templates/knowledge-feedback.md`，但 AgentBuddy clone 用户不需要这些文件也可以运行本 Skill。
@@ -242,7 +248,7 @@ python scripts/pm-knowledge-distiller.py \
 
 It calls `feishu-doc-understanding` for document ingestion and output, but contains all PM-specific domain logic.
 
-Feishu documents are the source of truth. Local Markdown is only a temporary snapshot or review artifact. Default output is a Feishu doc after human confirmation. Use `--output-md` only for temporary review.
+Feishu documents are the source of truth. Local Markdown is only a temporary snapshot or review artifact. Default output is a Knowledge Feedback Log / Patch Proposal, not a source-document writeback. Formal writeback is delegated to `one-page-maintainer` only after explicit owner confirmation.
 
 Human edits in Feishu take precedence over AI drafts and previous generated versions. Always compare against the latest source document before proposing updates. Changes to human-edited conclusions, section structure, terms, or judgments must be marked for owner confirmation unless explicitly approved.
 
@@ -252,6 +258,7 @@ Human edits in Feishu take precedence over AI drafts and previous generated vers
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| 1.3.2 | 2026-06-30 | Split Knowledge Feedback from formal writeback: default `proposal_only`, writeback only via `one-page-maintainer` after explicit owner confirmation |
 | 1.3.1 | 2026-06-22 | 增加 Human Edit Precedence：蒸馏后续材料时以当前飞书 One Page 的人工编辑为对比基线，修改人工编辑内容需标记确认 |
 | 1.3.0 | 2026-06-22 | 增加文档集 One Page 蒸馏模式：索引文档 + 原子文档 + comments + 图片 → One Page Draft / Ingestion Review Log / Evidence Map / Review Queue |
 | 1.2.2 | 2026-06-21 | 强化 Feishu-first：源材料和目标 One Page / Style Context 必须从飞书读取，本地 Markdown 仅作为临时快照 |

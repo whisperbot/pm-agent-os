@@ -6,5 +6,6 @@ interface:
     Input: Doc Understanding Packs or Markdown snapshots from source materials, plus the current One Page / Style Context / Review Standard when available.
     Output: Knowledge Feedback Log, One Page / Personal Log / Review Standard patch proposals, ingestion review log, Evidence Map, Review Queue, Style Context patch, Skill Improvement Backlog, and Workflow State Update.
     Always compare against the latest Feishu One Page / knowledge doc and treat human edits as higher priority than AI drafts or local snapshots.
-    Mark changes to human-edited conclusions, terms, or structure as needs_owner_confirmation. Do not write back before owner confirmation.
+    Default every patch proposal to Feedback State=proposal_only unless the user explicitly confirms target document, target section, exact content, evidence, and impact scope.
+    Mark changes to human-edited conclusions, terms, or structure as needs_owner_confirmation. Do not write back before owner confirmation; hand confirmed writeback to one-page-maintainer.
     If required source documents, Feishu permissions, or the sibling feishu-doc-understanding skill are unavailable, disclose the missing dependency and return a blocked or degraded result rather than inventing durable knowledge.

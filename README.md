@@ -49,14 +49,14 @@ Load Context → Execute Skill → Judge Result → Ask Human if Needed → Upda
 
 - `Clarify`：把模糊需求变成结构化问题/需求。
 - `Explore`：机会分析、方案对比、价值判断。
-- `Create`：生成 PRD、方案、评审材料。
+- `Create`：Clarify Gate 通过后，生成 PRD、方案、评审材料。
 - `Learn`：从需求、评审、实验中抽取知识。
 
 ### Knowledge Feedback
 
 负责把一次需求的产物和反馈信号沉淀成团队资产。
 
-- `Output`：PRD v1.0、产品策略建议、评审包、执行决策。
+- `Output`：Requirement Brief、PRD v1.0、产品策略建议、评审包、执行决策。
 - `Feedback Signals`：Libra Report、Review Comments、Project Review、上线复盘。
 - `Patch Proposal`：One Page、Personal Log、Review Standard、Judge Criteria 的增量更新建议。
 - `Skill Improvement Backlog`：把失败案例反哺到 Skill 迭代。
@@ -128,7 +128,7 @@ Desktop 工作稿：
 | `mcs-context-loader` | 一句话需求来了，不知道该读哪些资料 | 上下文路由器，先决定读什么再调用其他 Skill | Context Loading Plan、缺失上下文、下一步 Skill |
 | `feishu-doc-understanding` | 读取或写回飞书富文档 | 保留正文、表格、图片、画板、comments 和多模态理解 | Doc Understanding Pack、extraction gaps、飞书文档 |
 | `product-research-cross-analysis` | 判断机会是否值得做、竞品怎么做、方案怎么选 | 横轴竞品/用户 x 纵轴技术/商业的机会判断 | Research Brief、Opportunity Map、PRD 输入建议 |
-| `music-agent-prd` | 写 Music Agent 领域 PRD 或 P0 问题 | 领域 Writer，覆盖场景、评测、治理、XFN、能力复用 | PRD v0.x/v1.0、P0 Questions、Review Queue Items |
+| `music-agent-prd` | 写 Music Agent 领域 PRD 或 P0 问题 | 领域 Writer，先执行 Clarify Gate，再覆盖场景、评测、治理、XFN、能力复用 | Clarify Gate Verdict、Requirement Brief、PRD v0.x/v1.0、P0 Questions、Review Queue Items |
 | `mcs-prd-review-judge` | 判断 PRD 能不能进入正式评审 | 独立 Checker，区分格式完整和信息可评审 | Reviewability Verdict、P0/P1 阻断项、Owner 追问 |
 | `pm-knowledge-distiller` | 从 PRD/实验/复盘中沉淀知识 | 把项目经验拆成稳定结论、过程记录、风格和评审标准 | Knowledge Feedback Log、Patch Proposals、Skill Backlog |
 | `one-page-maintainer` | 新建 One Page 或确认后写回知识库 | 安全写回器，保护人的编辑和源文档事实 | Write-back Confirmation、局部更新、Read-back Result |
@@ -144,7 +144,7 @@ Desktop 工作稿：
 - 每次运行先读 Context Registry / Context Index，再加载 `[AI]` Planning Pack、`[One Page]`、Template、Review Standard、Personal Log 等最新文档。
 - 所有飞书源文档都通过 `feishu-doc-understanding` 理解；不能用纯文本抓取替代，因为表格、图片、画板、嵌入表和引用关系会丢失。
 - Maker 和 Checker 分离：写 PRD 的 Skill 不负责判断自己是否可评审。
-- 写回知识库前默认先给 patch proposal，除明确授权的低风险格式类任务外不直接覆盖。
+- 写回知识库前默认先给 patch proposal；只有 Owner 明确确认目标文档、目标位置、变更内容、证据和影响范围后才正式写回。
 - 本地 README、Skill、脚本、Markdown、历史对话和 memory 如果与飞书冲突，以飞书为准，并在输出中标记冲突。
 
 ## 7. 团队最短接入路径
@@ -162,20 +162,6 @@ Desktop 工作稿：
 ### 8.1 内部 PM 本地安装
 
 目标：内部 PM 不需要 clone 本仓库，只从 AgentBuddy 安装 Skill 和 Agent，就可以在本地 AI 工具里使用。
-
-前置检查：
-
-```bash
-npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest whoami --region cn
-which lark-cli
-python3 --version
-```
-
-如果 `whoami` 失败，先登录：
-
-```bash
-npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest login --region cn
-```
 
 主支持路径是 Trae + Codex。
 
@@ -209,20 +195,7 @@ $HOME/.agents/skills
 
 其他本地 AI 工具不作为主支持路径。如果不能直接读取 AgentBuddy 的全局目录，可以把 `$HOME/.agents/skills` 配置为技能目录，或把需要的 Skill 目录复制到工具自己的 skill path。
 
-运行依赖：
-
-| 能力 | 需要什么 | 缺失时行为 |
-| --- | --- | --- |
-| 读写飞书文档 | `lark-cli` 或本地工具内置飞书连接器；账号有目标文档权限 | 明确提示飞书登录/权限缺失，不宣称已读完整 |
-| 理解图片、画板、comment 图片 | `MODELHUB_API_KEY` 或 `MODELHUB_API_KEY_FILE` | 明确提示 key 缺失，输出 degraded / blocked 和 extraction gaps |
-| 扫群聊 / `@我` | Feishu/Lark 消息权限和对应会话权限 | 明确提示 chat/message 权限缺失 |
-| 创建飞书简报 | 目标目录 token 或默认写入权限 | 明确提示写入目标缺失，改为返回 Feishu-ready Markdown |
-
-建议把 ModelHub key 放在本地文件，并用环境变量引用，不要写进 Skill、飞书文档或聊天记录：
-
-```bash
-export MODELHUB_API_KEY_FILE="$HOME/.pm-agent-os/modelhub_api_key"
-```
+运行依赖由 `pm-agent.md` 和各 Skill 在执行时检查。缺少 AgentBuddy 登录态、飞书权限、消息权限、目标目录权限或多模态 API key 时，Agent 必须在对应步骤提示用户补齐，并标明当前结果是 `blocked` 还是 `degraded`。普通 PM 使用文档不需要暴露这类检查清单。
 
 ### 8.2 安装、查看与发布
 

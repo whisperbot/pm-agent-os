@@ -1,8 +1,8 @@
-version: "1.0.0"
+version: "1.0.1"
 name: "pm-agent-contract"
 agent: "pm-agent"
 owner: "PM Agent OS Owner"
-updated_at: "2026-06-29"
+updated_at: "2026-06-30"
 
 purpose:
   zh: "把 pm-agent.md 中的自然语言流程沉淀成可检查契约，约束 Context、Skill、Human Gate、输出和知识写回。"
@@ -60,9 +60,9 @@ stages:
     default_skills: ["product-research-cross-analysis", "mcs-prd-review-judge", "pm-knowledge-distiller"]
     required_outputs: ["research_brief", "option_comparison", "value_judgment", "workflow_state_update"]
   - name: "create"
-    purpose: "Create PRD, solution, review material, or structured draft."
+    purpose: "Create PRD, solution, review material, or structured draft only after Clarify Gate is passed."
     default_skills: ["music-agent-prd", "feishu-doc-understanding"]
-    required_outputs: ["prd_or_solution", "review_queue_items", "workflow_state_update"]
+    required_outputs: ["clarify_gate_status", "prd_or_solution", "review_queue_items", "workflow_state_update"]
   - name: "judge"
     purpose: "Check review readiness without rewriting the maker output."
     default_skills: ["mcs-prd-review-judge"]
@@ -97,14 +97,26 @@ hard_rules:
     level: "hard"
     rule: "A writer skill must not be the final judge of its own review readiness; use mcs-prd-review-judge for the judge stage."
     enforced_by: ["pm-agent", "mcs-prd-review-judge"]
+  - id: "NO_EARLY_PRD_WRITING"
+    level: "hard"
+    rule: "If P0 requirement facts are missing, do not output PRD v0.x or v1.0. Output Requirement Brief, Known Facts, Assumptions, P0 Questions, Review Queue, and Workflow State with clarify/iterate or clarify/blocked."
+    enforced_by: ["pm-agent", "music-agent-prd", "mcs-prd-review-judge", "validator"]
   - id: "HUMAN_CONFIRM_WRITEBACK"
     level: "hard"
     rule: "Writing back to One Page, Planning Pack, Review Standard, Judge Criteria, or Context Index requires patch proposal plus human confirmation."
     enforced_by: ["one-page-maintainer", "feishu-doc-understanding", "pm-agent"]
+  - id: "KNOWLEDGE_FEEDBACK_WRITEBACK_SPLIT"
+    level: "hard"
+    rule: "Knowledge Feedback defaults to proposal_only. Distillation outputs Knowledge Feedback Log and Patch Proposal only; formal writeback requires explicit owner confirmation of target document, target section, patch content, evidence, and impact scope."
+    enforced_by: ["pm-agent", "pm-knowledge-distiller", "one-page-maintainer", "validator"]
   - id: "NO_FULL_DOC_OVERWRITE_BY_DEFAULT"
     level: "hard"
     rule: "Existing Feishu documents must be read as merge base before update; full overwrite requires explicit force confirmation."
     enforced_by: ["feishu-doc-understanding"]
+  - id: "SIGNAL_BRIEF_READER_FIRST"
+    level: "hard"
+    rule: "PM Daily Brief must be concise by default: only Insights, Todos, and Knowledge Candidates are reader-facing; each section has at most 5 items. Raw message lists, full Evidence Appendix, Open Questions, and Workflow State stay in JSON or expanded details unless explicitly requested."
+    enforced_by: ["pm-agent", "pm-signal-inbox", "validator"]
   - id: "COMMENTS_AND_VISUALS_ARE_CONTEXT"
     level: "hard"
     rule: "Comments, comment images, tables, embedded content, whiteboards, and extraction gaps must be inspected before declaring a rich Feishu document understood."
@@ -154,7 +166,13 @@ output_contracts:
   review_queue_items:
     required_fields: ["Item ID", "Owner Role", "Owner", "Priority", "Question", "Why It Blocks", "Target Update"]
   knowledge_feedback:
-    required_fields: ["New Knowledge", "Evidence", "Patch Proposal", "Needs Confirmation"]
+    required_fields: ["Feedback State", "New Knowledge", "Evidence", "Patch Proposal", "Needs Confirmation"]
+  clarify_gate:
+    required_fields: ["Gate Verdict", "Missing P0 Facts", "P0 Questions", "Review Queue", "Allowed Next Stage"]
+  signal_daily_brief:
+    required_sections: ["Insights", "Todos", "Knowledge Candidates"]
+    max_items_per_section: 5
+    forbidden_default_sections: ["Raw Messages", "Full Evidence Appendix", "Workflow State", "All Open Questions"]
 
 golden_cases:
   directory: "examples/golden-cases"

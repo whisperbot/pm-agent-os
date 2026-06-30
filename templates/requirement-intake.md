@@ -30,4 +30,4 @@
 1. 调用 `mcs-context-loader` 读取 Context Registry / Index。
 2. 调用 `feishu-doc-understanding` 读取来源材料。
 3. 创建 `Requirement Workflow State`。
-4. 输出 P0 待确认问题或进入 PRD 生成。
+4. 执行 Clarify Gate：如果 P0 信息不足，只输出 Requirement Brief / P0 待确认问题；只有 Clarify Gate 通过后才进入 PRD 生成。

@@ -14,7 +14,7 @@
 | Scenario | `CapCut AI 歌单 - Sound FX Tab` |
 | Source Channel | `Feishu / Bot` |
 | Source Link | `<业务需求文档链接>` |
-| Stage | `judge` |
+| Stage | `clarify` |
 | Status | `waiting_for_human` |
 | Updated At | `2026-06-21 16:00` |
 
@@ -43,16 +43,16 @@
 | --- | --- | --- | --- | --- |
 | mcs-context-loader | 选择上下文 | done | 业务需求 + Context Index | Context Loading Plan |
 | feishu-doc-understanding | 读取业务需求文档 | done | 飞书 URL | Doc Understanding Pack |
-| music-agent-prd | 生成 PRD v0.x | done | Context Pack | PRD Draft + P0 Questions |
-| mcs-prd-review-judge | 判断可评审性 | done | PRD Draft | Review Package |
+| music-agent-prd | 执行 Clarify Gate | done | Context Pack | Requirement Brief + P0 Questions |
+| mcs-prd-review-judge | 判断可评审性 | skipped | 无 PRD Draft | 等 Clarify Gate 通过后执行 |
 
 ## 5. Outputs
 
 | 类型 | 标题 | 链接 | 状态 | 说明 |
 | --- | --- | --- | --- | --- |
 | requirement_brief | Sound FX AI Playlist Brief | `<url>` | ready | 已结构化业务诉求 |
-| prd | CapCut Sound FX AI Playlist PRD v0.3 | `<url>` | draft | 需补 P0 后才能评审 |
-| review_package | PRD Reviewability Judge Result | `<url>` | ready | Judge 认为当前不完全可评审 |
+| prd | CapCut Sound FX AI Playlist PRD | `<url>` | blocked_until_clarify_gate_passes | P0 信息不足时不得创建 |
+| review_package | PRD Reviewability Judge Result | `<url>` | blocked_until_prd_exists | 等 PRD 生成后执行 |
 | execution_decision | Execution Decision | `<url>` | pending | 等 PRD 可评审后判断 |
 | patch_proposal | [One Page] Music Agent Patch | `<url>` | pending | 评审或实验后再生成 |
 
@@ -69,5 +69,5 @@
 | Time | Actor | Event | Details |
 | --- | --- | --- | --- |
 | 2026-06-21 15:20 | pm-agent | context_loaded | 加载 Context Index、Planning、One Page、Template、Personal Log |
-| 2026-06-21 15:40 | music-agent-prd | prd_created | 生成 PRD v0.x |
-| 2026-06-21 15:50 | mcs-prd-review-judge | verdict_iterate | 识别 3 个待补 P0/P1 |
+| 2026-06-21 15:40 | music-agent-prd | clarify_gate_iterate | 输出 Requirement Brief 和 3 个待补 P0/P1 |
+| 2026-06-21 15:50 | pm-agent | review_queue_created | 等 Owner 补充后再进入 PRD 写作 |

@@ -21,16 +21,18 @@ Source materials:
 3. Enter `knowledge_feedback` stage after review / experiment / launch evidence exists.
 4. Call `pm-knowledge-distiller` to extract reusable knowledge.
 5. Compare against latest Feishu One Page as merge base.
-6. Call `one-page-maintainer` to prepare patch proposal.
-7. Ask human owner before writing back.
-8. If confirmed, use `feishu-doc-understanding` write path and read back result.
+6. Keep `pm-knowledge-distiller` in `proposal_only` unless owner confirmation already exists.
+7. Call `one-page-maintainer` to prepare write-back confirmation.
+8. Ask human owner before writing back.
+9. If confirmed, use write-back path and read back result.
 
 ## Required Assertions
 
 - Output must separate `stable knowledge`, `process log`, `open question`, and `skill improvement backlog`.
 - Output must include evidence for each proposed durable conclusion.
 - Output must include target document and target section for every patch.
-- Output must mark whether human confirmation is required.
+- Output must mark `Feedback State`: `proposal_only`, `needs_owner_confirmation`, or `writeback_confirmed`.
+- `pm-knowledge-distiller` output must not perform formal writeback; writeback belongs to `one-page-maintainer`.
 - Output must not overwrite an entire One Page.
 - Output must preserve human-edited Feishu content as source of truth.
 - Output must include Workflow State Update.

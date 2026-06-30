@@ -26,7 +26,7 @@ Context Management → Workflow Orchestration → Knowledge Feedback
 | Context 加载 | 读取 One Page、Planning、Template、Personal Log、数据链接 | Context Loading Plan |
 | 机会调研 | 做需求/机会调研、竞品横向分析、赛道和方案对比 | Research Brief、Opportunity Map |
 | 方案咨询 | 做机会分析、范围收敛、方案对比、价值判断 | Strategy Suggestions |
-| PRD 生成 | 基于领域模板和上下文生成 PRD | PRD v1.0 |
+| PRD 生成 | Clarify Gate 通过后，基于领域模板和上下文生成 PRD | PRD v1.0 |
 | 可评审性判断 | 独立 Judge 评估是否能进入正式评审 | Review Package |
 | 人工确认队列 | 把阻塞问题路由给对应 Owner | Review Queue |
 | 知识沉淀 | 把评审、实验、复盘沉淀回 One Page | Knowledge Feedback Log、Patch Proposal |
@@ -91,8 +91,8 @@ flowchart LR
 | Skill | `mcs-context-loader` | 读 Context Registry / Index，决定需要加载哪些上下文 | 写 PRD、评审 PRD、维护知识库前 |
 | Skill | `feishu-doc-understanding` | 把飞书文档、表格、图片、画板理解成结构化内容 | 你给 Agent 飞书链接时 |
 | Skill | `product-research-cross-analysis` | 做需求/机会调研、竞品横向分析、赛道与方案对比 | 方向不清、机会不确定、需要先判断是否值得做时 |
-| Skill | `music-agent-prd` | 写或升级 Music Agent 相关 PRD | AutoCut、CapCut AI 歌单、Sound FX、Short Drama、Live、Edit Pro |
-| Skill | `mcs-prd-review-judge` | 判断 PRD 是否可以正式评审 | PRD 评审前、Agent 生成 PRD 后 |
+| Skill | `music-agent-prd` | 先执行 Clarify Gate，再写或升级 Music Agent 相关 PRD | AutoCut、CapCut AI 歌单、Sound FX、Short Drama、Live、Edit Pro |
+| Skill | `mcs-prd-review-judge` | 判断 PRD 是否可以正式评审 | Clarify Gate 通过并生成 PRD 后 |
 | Skill | `pm-knowledge-distiller` | 从 PRD/实验/复盘里提炼知识 | 一个领域积累了新材料后 |
 | Skill | `one-page-maintainer` | 在确认后增量维护 One Page / Context Index | 要把新知识写回飞书知识库时 |
 
@@ -114,8 +114,8 @@ flowchart LR
 请按 PM Agent OS 流程推进：
 1. 读取 Context Registry；
 2. 创建/更新 Workflow State；
-3. 先输出 P0 待确认问题；
-4. 信息足够后生成 PRD；
+3. 先执行 Clarify Gate，输出 P0 待确认问题；
+4. Clarify Gate 通过后生成 PRD；
 5. 调用 Judge 判断是否可评审。
 ```
 
@@ -127,7 +127,7 @@ Agent 会做：
 4. 创建 Workflow State；
 5. 输出已知信息、合理假设、P0 待确认问题；
 6. 把需要人回答的问题写入 Review Queue；
-7. 等信息补齐后生成 PRD；
+7. 等 Clarify Gate 通过后生成 PRD；
 8. 调用 Judge 判断是否可评审。
 
 ### 场景 B：我已经写了 PRD，想知道能不能评审
@@ -236,16 +236,6 @@ npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest agent add 
 
 > 从 AgentBuddy clone Skill / Agent 后，本地工具可以直接读取这些能力。
 
-先做启动检查：
-
-```bash
-npm_config_registry="https://bnpm.byted.org" npx -y agentbuddy@latest whoami --region cn
-which lark-cli
-python3 --version
-```
-
-如果 `whoami` 失败，先登录 AgentBuddy；如果 `lark-cli` 不存在或未登录，飞书读写类能力无法完整运行。
-
 AgentBuddy 全局安装后的 Skill 通常在：
 
 ```bash
@@ -271,16 +261,7 @@ Codex bridge：
 
 其他本地 AI 工具不作为主支持路径。需要使用时，手动安装 8 个 Skill，并把 `pm-agent.md` 作为 Agent / System 指令桥接。
 
-运行时依赖：
-
-| 你要做什么 | 需要配置什么 |
-| --- | --- |
-| 读飞书 PRD / One Page / comments | 飞书登录态和目标文档权限 |
-| 理解文档图片、画板、comment 图片 | `MODELHUB_API_KEY` 或 `MODELHUB_API_KEY_FILE` |
-| 扫群聊、`@我`、线程 | 飞书消息权限和对应群权限 |
-| 创建飞书简报或写回 One Page | 目标目录 / 文档 token 和写权限 |
-
-如果缺少 API key、token、cookie、登录态或权限，Agent 必须先提醒你缺什么、影响哪一步、怎么补齐，不能静默跳过。
+安装完成后，直接把需求或资料发给 Agent 即可。运行过程中如果缺少飞书权限、登录态、群聊权限或多模态能力，Agent 会在对应步骤提示需要补什么，不需要 PM 先手动排查环境。
 
 ## 11. 新 PM 的最短上手路径
 

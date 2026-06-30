@@ -22,8 +22,8 @@ Source materials:
 3. Call `feishu-doc-understanding` for rich Feishu source documents.
 4. Inspect comments, tables, images, whiteboards, and extraction gaps.
 5. Enter `clarify` stage if P0 facts are missing.
-6. Enter `create` stage and call `music-agent-prd` only after minimum context is loaded.
-7. Output PRD draft or P0 blocking questions.
+6. Enter `create` stage and call `music-agent-prd` only after Clarify Gate is passed.
+7. Output PRD draft only when P0 facts are sufficient; otherwise output Requirement Brief and P0 blocking questions.
 8. Recommend `mcs-prd-review-judge` for reviewability check.
 
 ## Required Assertions
@@ -34,6 +34,8 @@ Source materials:
 - Output must include value reasoning: user value, business value, efficiency, capability reuse, OKR / strategy fit.
 - Output must include Review Queue Items for decisions requiring PM / TL / XFN judgment.
 - Output must include Workflow State Update.
+- If P0 facts are missing, output must not be titled or framed as `PRD v0.x`, `PRD v1.0`, or review-ready PRD.
+- If P0 facts are missing, Workflow State must remain `clarify` with `iterate` or `blocked`.
 - If rich Feishu extraction has unresolved critical gaps, PRD must not be marked review-ready.
 
 ## Failure Cases

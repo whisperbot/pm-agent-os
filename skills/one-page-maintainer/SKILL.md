@@ -12,6 +12,7 @@ description: "Use when a PM Agent or knowledge owner needs to create a new LLM-r
 它必须遵守：
 
 - 输入来自 Knowledge Feedback Log / Patch Proposal；
+- 只有 `Feedback State = writeback_confirmed` 或用户明确确认目标文档、目标位置、变更内容、证据和影响范围后，才能写回；
 - 写回或迭代前必须读取当前飞书版本，以人的最新编辑为准；
 - 写回前确认目标文档、目标位置、变更内容、证据和影响范围；
 - 写回后回读确认；
@@ -25,6 +26,7 @@ description: "Use when a PM Agent or knowledge owner needs to create a new LLM-r
 | 功能 | 说明 | 产物 |
 | --- | --- | --- |
 | Patch 审核 | 接收 Knowledge Feedback Log，检查目标文档、目标章节、证据、Owner 和影响范围 | Write-back Confirmation |
+| 写回门禁 | 区分 `proposal_only`、`needs_owner_confirmation`、`writeback_confirmed`，防止把沉淀建议误当正式写回 | Write-back Gate Verdict |
 | 新建 One Page | 当用户明确要求创建新模块 One Page 时，将确认后的 One Page Draft 写成新飞书文档，命名为 `[One Page] Domain Name`，不覆盖已有 Owner 文档 | New Feishu One Page |
 | 局部写回 | 在用户确认后，只对 One Page / `[AI]` Planning Pack / Review Standard / Personal Log / Context Index 做局部增量更新 | Updated Feishu Doc |
 | 回读校验 | 写入后重新读取目标文档，确认实际落点和内容是否匹配 | Write-back Result |
@@ -144,6 +146,16 @@ description: "Use when a PM Agent or knowledge owner needs to create a new LLM-r
 
 如果用户只给口述更新，也必须先转成 Patch Proposal，再请求确认。
 
+### Write-back Gate 硬规则
+
+| Feedback State | 允许动作 | 禁止动作 |
+| --- | --- | --- |
+| `proposal_only` | 输出 Patch Proposal、证据、影响范围、Owner 问题 | 不写飞书源文档，不更新 Context Index |
+| `needs_owner_confirmation` | 输出 Write-back Confirmation，请 Owner 确认 | 不写飞书源文档，不默认替 Owner 决策 |
+| `writeback_confirmed` | 局部写回，随后回读确认 | 不整篇覆盖，不改未确认章节，不调整人类编辑结论 |
+
+如果输入没有明确的 `Feedback State`，默认视为 `proposal_only`。不得因为用户说“沉淀一下”“整理一下”“看看要不要更新”就直接写回。
+
 ### PM Agent OS 输出附加要求
 
 写回前输出：
@@ -159,6 +171,7 @@ description: "Use when a PM Agent or knowledge owner needs to create a new LLM-r
 | Evidence | `<source>` |
 | Owner | `<owner>` |
 | Context Registry Impact | `none/update required` |
+| Feedback State | `proposal_only / needs_owner_confirmation / writeback_confirmed` |
 ```
 
 写回后输出：
