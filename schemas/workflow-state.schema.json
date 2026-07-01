@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pm-agent-os.local/schemas/workflow-state.schema.json",
+  "title": "PM Agent OS Workflow State",
+  "type": "object",
+  "required": ["requirement_id", "title", "stage", "status", "created_at", "updated_at", "requester", "agent_loop"],
+  "properties": {
+    "requirement_id": {
+      "type": "string",
+      "description": "Stable requirement id generated at intake."
+    },
+    "title": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "channel": { "type": "string" },
+        "url": { "type": "string" },
+        "raw_brief": { "type": "string" }
+      }
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "intake",
+        "context_loading",
+        "clarify",
+        "explore",
+        "create",
+        "judge",
+        "human_review",
+        "execution_decision",
+        "knowledge_feedback",
+        "done",
+        "blocked"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["not_started", "running", "waiting_for_human", "waiting_for_tool", "ready", "done", "blocked"]
+    },
+    "created_at": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "requester": { "type": "string" },
+    "module": { "type": "string" },
+    "scenario": { "type": "string" },
+    "current_owner": { "type": "string" },
+    "agent_loop": {
+      "type": "object",
+      "required": ["iteration", "max_iterations", "verdict"],
+      "properties": {
+        "iteration": { "type": "integer", "minimum": 0 },
+        "max_iterations": { "type": "integer", "minimum": 1 },
+        "verdict": {
+          "type": "string",
+          "enum": ["not_run", "pass", "iterate", "blocked"]
+        },
+        "last_reason": { "type": "string" }
+      }
+    },
+    "loaded_context": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["context_id", "name", "url", "loaded_at", "status"],
+        "properties": {
+          "context_id": { "type": "string" },
+          "name": { "type": "string" },
+          "url": { "type": "string" },
+          "loaded_at": { "type": "string" },
+          "revision": { "type": "string" },
+          "status": { "type": "string" },
+          "why_loaded": { "type": "string" }
+        }
+      }
+    },
+    "skill_runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["skill", "purpose", "status"],
+        "properties": {
+          "skill": { "type": "string" },
+          "purpose": { "type": "string" },
+          "status": { "type": "string" },
+          "input_refs": { "type": "array", "items": { "type": "string" } },
+          "output_refs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "title", "status"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["requirement_brief", "prd", "suggestion", "review_package", "execution_decision", "patch_proposal", "other"]
+          },
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "status": { "type": "string" },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "review_queue_refs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "audit_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["time", "actor", "event"],
+        "properties": {
+          "time": { "type": "string" },
+          "actor": { "type": "string" },
+          "event": { "type": "string" },
+          "details": { "type": "string" }
+        }
+      }
+    }
+  }
+}

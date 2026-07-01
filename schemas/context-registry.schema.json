@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pm-agent-os.local/schemas/context-registry.schema.json",
+  "title": "PM Agent OS Context Registry",
+  "type": "object",
+  "required": ["registry_id", "version", "updated_at", "owner", "document_adapter", "entries"],
+  "properties": {
+    "registry_id": {
+      "type": "string",
+      "description": "Stable id for this team's context registry."
+    },
+    "version": {
+      "type": "string",
+      "description": "Registry schema/content version, not the source document revision."
+    },
+    "updated_at": {
+      "type": "string",
+      "description": "ISO-8601 timestamp or human-maintained date."
+    },
+    "owner": {
+      "type": "string",
+      "description": "Human owner accountable for the registry."
+    },
+    "document_adapter": {
+      "type": "string",
+      "enum": ["feishu", "markdown", "notion", "confluence", "dingtalk", "google-docs", "custom"],
+      "description": "Where canonical knowledge documents are maintained."
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "name", "url", "owner", "load_policy", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable machine-readable context id."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "planning_pack",
+              "one_page",
+              "team_log",
+              "personal_log",
+              "style_context",
+              "prd_template",
+              "review_standard",
+              "judge_criteria",
+              "data_insights",
+              "tool_link",
+              "governance_policy",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "backup_owner": {
+            "type": "string"
+          },
+          "load_policy": {
+            "type": "string",
+            "enum": ["always_on", "on_demand", "manual_only", "deprecated"]
+          },
+          "applicable_modules": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "applicable_tasks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["clarify", "explore", "create", "judge", "learn", "data_analysis", "planning", "other"]
+            }
+          },
+          "freshness_rule": {
+            "type": "string",
+            "description": "Example: quarterly, monthly, per launch, per experiment, owner maintained."
+          },
+          "last_verified_at": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["fresh", "stale", "unknown", "blocked", "deprecated"]
+          },
+          "read_adapter": {
+            "type": "string",
+            "description": "Skill or plugin used to read this context, e.g. feishu-doc-understanding."
+          },
+          "write_policy": {
+            "type": "string",
+            "enum": ["proposal_only", "confirmed_patch", "owner_only", "read_only"]
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

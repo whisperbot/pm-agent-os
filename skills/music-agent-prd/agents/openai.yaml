@@ -1,0 +1,4 @@
+interface:
+  display_name: "Music Agent PRD"
+  short_description: "Music Agent领域Writer：先澄清P0，再把场景需求变成PRD/评审材料"
+  default_prompt: "Use $music-agent-prd independently for Music Agent requirements across AutoCut, CapCut AI playlists, Sound FX, Short Drama, Live, Edit Pro, or capability planning. Load latest [One Page] Music Agent, Planning Pack, PRD Template, source documents, and optional Personal Log. Run Clarify Gate before writing. If P0 facts are missing, output Requirement Brief, known facts, assumptions, P0 questions, Review Queue Items, Workflow State Update, and suggested next Skill; do not call it PRD v0.x/v1.0. Only after Clarify Gate passes, output PRD draft or review materials. Do not self-judge reviewability or overwrite One Page."

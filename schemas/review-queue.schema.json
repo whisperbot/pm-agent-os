@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pm-agent-os.local/schemas/review-queue.schema.json",
+  "title": "PM Agent OS Review Queue",
+  "type": "object",
+  "required": ["queue_id", "updated_at", "items"],
+  "properties": {
+    "queue_id": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item_id", "requirement_id", "owner_role", "question", "status", "blocking_level"],
+        "properties": {
+          "item_id": { "type": "string" },
+          "requirement_id": { "type": "string" },
+          "workflow_stage": { "type": "string" },
+          "owner_role": {
+            "type": "string",
+            "enum": ["pm", "pm_owner", "team_lead", "data", "op", "rd", "qa", "legal", "platform_owner", "other"]
+          },
+          "owner": { "type": "string" },
+          "question": { "type": "string" },
+          "why_blocking": { "type": "string" },
+          "blocking_level": {
+            "type": "string",
+            "enum": ["p0", "p1", "p2", "info"]
+          },
+          "target_artifact": { "type": "string" },
+          "target_section": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["open", "answered", "confirmed", "dismissed", "blocked"]
+          },
+          "created_at": { "type": "string" },
+          "due_at": { "type": "string" },
+          "answer": { "type": "string" },
+          "answer_source": { "type": "string" }
+        }
+      }
+    }
+  }
+}

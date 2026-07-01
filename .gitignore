@@ -1,0 +1,22 @@
+.DS_Store
+__MACOSX/
+.claude/
+.trae/
+
+# Local build artifacts
+/dist/
+*.zip
+__pycache__/
+*.pyc
+
+# Internal working materials and generated exports
+/materials/
+/proposals/
+/workspace/
+
+# Local secrets and environment files
+.env
+.env.*
+*.secret
+*.key
+*.pem
