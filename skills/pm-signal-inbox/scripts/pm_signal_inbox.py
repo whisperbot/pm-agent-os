@@ -92,7 +92,7 @@ TOPIC_RULES: list[dict[str, Any]] = [
         "id": "sound_harbor_data_pipeline",
         "title": "Sound Harbor 上游学习源数据链路",
         "module": "Sound Harbor / 数据链路 / 上游学习源",
-        "target_context": "Sound Harbor One Page / 数据链路监控 / Review Queue",
+        "target_context": "Sound Harbor One Page / 数据链路监控",
         "keywords": ["soundharbor", "上游学习源", "musicverse", "ods_mysql", "数据需求", "报警", "库表", "dataleap", "学习源"],
         "insight": "上游学习源链路已经出现数据质量或稳定性信号，适合从群聊提醒升级为可跟踪的数据链路问题。",
         "candidate_conclusion": "Sound Harbor 上游学习源链路的库表报警应进入数据链路监控或 Review Queue；在确认影响范围、Owner 和处理动作后，再沉淀到 One Page 的数据链路章节。",
@@ -195,6 +195,14 @@ def strip_urls(text: str) -> str:
 def trim(text: str, limit: int = 120) -> str:
     text = re.sub(r"\s+", " ", text or "").strip()
     return text[:limit] + ("..." if len(text) > limit else "")
+
+
+def stable_slug(text: str) -> str:
+    ascii_part = re.sub(r"[^A-Za-z0-9]+", "-", text or "").strip("-").lower()
+    if ascii_part:
+        return ascii_part[:32]
+    checksum = sum(ord(ch) for ch in text or "")
+    return f"zh{checksum}"
 
 
 def classify(message: dict[str, Any], strategy: dict[str, Any]) -> dict[str, Any]:
@@ -427,11 +435,42 @@ def signal_text(signal: dict[str, Any]) -> str:
     return f"{signal.get('source_name', '')} {signal.get('summary', '')} {signal.get('content_clean', '')} {thread_text}"
 
 
+def dynamic_topic_rule(signal: dict[str, Any]) -> dict[str, Any]:
+    source = signal.get("source_name") or signal.get("source_type") or "Unknown Source"
+    category = signal.get("category") or "signal"
+    summary = trim(strip_urls(signal.get("summary") or signal.get("content_clean") or ""), 42)
+    category_label = {
+        "action": "待确认事项",
+        "requirement": "需求讨论",
+        "knowledge": "知识线索",
+    }.get(category, "PM 信号")
+    topic_text = summary or category_label
+    target_context = {
+        "action": "Review Queue",
+        "requirement": "Requirement Intake / Workflow State",
+        "knowledge": "Knowledge Feedback",
+    }.get(category, "Review Queue")
+    knowledge_value = "可沉淀" if category == "knowledge" else "待确认"
+    return {
+        "id": f"dynamic_{stable_slug(source)}_{category}_{stable_slug(topic_text)}",
+        "title": topic_text,
+        "module": source,
+        "target_context": target_context,
+        "keywords": [],
+        "insight": f"{source} 出现需要 PM 判断的议题，核心讨论是「{topic_text}」。",
+        "candidate_conclusion": f"「{topic_text}」需要明确 Owner、结论口径和下一步动作；只有形成稳定判断后才进入知识沉淀。",
+        "knowledge_value": knowledge_value,
+        "todo": f"确认「{topic_text}」的 Owner、结论口径和下一步动作；必要时进入 Review Queue。",
+    }
+
+
 def topic_rule(signal: dict[str, Any]) -> dict[str, Any]:
     text = signal_text(signal).lower()
     for rule in TOPIC_RULES:
         if any(keyword.lower() in text for keyword in rule["keywords"]):
             return rule
+    if signal.get("category") in ("action", "requirement", "knowledge"):
+        return dynamic_topic_rule(signal)
     return {
         "id": "other",
         "title": "其他 PM 信号",
@@ -637,6 +676,16 @@ def summarize_sources(signals: list[dict[str, Any]]) -> str:
     return "、".join(sources) if sources else "Unknown"
 
 
+def summarize_source_counts(signals: list[dict[str, Any]]) -> str:
+    if not signals:
+        return "未读取到消息"
+    counts: dict[str, int] = {}
+    for signal in signals:
+        source = signal.get("source_name") or signal.get("source_type") or "Unknown"
+        counts[source] = counts.get(source, 0) + 1
+    return "；".join(f"{source} {count} 条" for source, count in counts.items())
+
+
 def summarize_time_window(signals: list[dict[str, Any]]) -> str:
     times = sorted(t for t in (signal.get("time") for signal in signals) if t)
     if not times:
@@ -669,6 +718,43 @@ def brief_sources(topic: dict[str, Any], limit: int = 1) -> str:
     return "；".join(topic.get("evidence", [])[:limit]) or "No source"
 
 
+def topic_sources(topic: dict[str, Any], limit: int = 2) -> str:
+    sources = []
+    for signal in topic.get("signals", []):
+        source = signal.get("source_name") or signal.get("source_type")
+        if source and source not in sources:
+            sources.append(source)
+    shown = sources[:limit]
+    suffix = f" 等 {len(sources)} 个来源" if len(sources) > limit else ""
+    return "、".join(shown) + suffix if shown else "Unknown"
+
+
+def topic_discussion(topic: dict[str, Any], limit: int = 2) -> str:
+    summaries = []
+    for signal in topic.get("signals", []):
+        summary = trim(strip_urls(signal.get("summary") or signal.get("content_clean") or ""), 64)
+        if summary and summary not in summaries:
+            summaries.append(summary)
+        if len(summaries) >= limit:
+            break
+    return " / ".join(summaries) if summaries else topic.get("title", "")
+
+
+def discussion_overview(topics: list[dict[str, Any]], limit: int = 5) -> str:
+    if not topics:
+        return "未识别到可推进议题"
+    rows = []
+    for topic in topics[:limit]:
+        rows.append(f"{topic_sources(topic, 1)}：{topic['title']}（{len(topic.get('signals', []))}条）")
+    if len(topics) > limit:
+        rows.append(f"另有 {len(topics) - limit} 个议题在 JSON 详情中")
+    return "；".join(rows)
+
+
+def brief_context(topic: dict[str, Any]) -> str:
+    return f"来源：{topic_sources(topic)}；讨论：{topic_discussion(topic)}"
+
+
 def evidence_xml(item: str) -> str:
     match = re.fullmatch(r"\[([^\]]+)\]\(([^)]+)\)", item.strip())
     if not match:
@@ -689,9 +775,10 @@ def render_brief_items(topics: list[dict[str, Any]]) -> str:
     visible_topics = topics[: BRIEF_SECTION_LIMIT - 1] if len(topics) > BRIEF_SECTION_LIMIT else topics[:BRIEF_SECTION_LIMIT]
     for topic in visible_topics:
         rows.append(
-            "- **{topic}**：{conclusion} 来源：{sources}".format(
+            "- **{topic}**：{conclusion}（{context}；证据：{sources}）".format(
                 topic=md_escape(topic["title"]),
                 conclusion=md_escape(trim(topic.get("candidate_conclusion") or topic["insight"], 110)),
+                context=md_escape(brief_context(topic)),
                 sources=brief_sources(topic),
             )
         )
@@ -709,10 +796,11 @@ def render_brief_todos(topics: list[dict[str, Any]]) -> str:
     for topic in visible_topics:
         priority = "P1" if topic["counts"]["action"] or topic["counts"]["requirement"] else "P2"
         rows.append(
-            "- **{priority}｜{topic}**：{todo} 来源：{sources}".format(
+            "- **{priority}｜{topic}**：{todo}（{context}；证据：{sources}）".format(
                 priority=priority,
                 topic=md_escape(topic["title"]),
                 todo=md_escape(trim(topic["todo"], 110)),
+                context=md_escape(brief_context(topic)),
                 sources=brief_sources(topic),
             )
         )
@@ -725,7 +813,11 @@ def render_brief_knowledge(topics: list[dict[str, Any]]) -> str:
     knowledge_topics = [
         topic
         for topic in topics
-        if topic["id"] != "other" and (topic["knowledge"] or topic.get("knowledge_value") in ("可沉淀", "需跟进后沉淀", "行业观察，待关联规划"))
+        if topic["id"] != "other"
+        and (
+            topic.get("counts", {}).get("knowledge", 0) > 0
+            or topic.get("knowledge_value") in ("可沉淀", "需跟进后沉淀", "行业观察，待关联规划")
+        )
     ]
     if not knowledge_topics:
         return "- 暂无可补充到知识库的内容。\n"
@@ -733,9 +825,11 @@ def render_brief_knowledge(topics: list[dict[str, Any]]) -> str:
     visible_topics = knowledge_topics[: BRIEF_SECTION_LIMIT - 1] if len(knowledge_topics) > BRIEF_SECTION_LIMIT else knowledge_topics[:BRIEF_SECTION_LIMIT]
     for topic in visible_topics:
         rows.append(
-            "- **{target}**：{conclusion} 来源：{sources}".format(
+            "- **{target}**：{conclusion}（议题：{topic}；{context}；证据：{sources}）".format(
                 target=md_escape(topic["target_context"]),
+                topic=md_escape(topic["title"]),
                 conclusion=md_escape(trim(topic.get("candidate_conclusion") or topic["insight"], 110)),
+                context=md_escape(brief_context(topic)),
                 sources=brief_sources(topic),
             )
         )
@@ -751,7 +845,8 @@ def render_daily_brief(signals: list[dict[str, Any]]) -> str:
         "# PM Daily Brief",
         "",
         f"时间：{summarize_time_window(signals)}  ",
-        f"来源：{summarize_sources(signals)}  ",
+        f"阅读范围：{summarize_source_counts(signals)}  ",
+        f"讨论主题：{discussion_overview(topics)}  ",
         f"概览：{len(signals)} 条消息 -> {len(topics)} 个重点信号，{todo_count} 个 TODO",
         "",
         "## 1. 需要关注的结论 / Insights",
@@ -785,7 +880,11 @@ def render_feishu_doc_xml(signals: list[dict[str, Any]], title: str | None = Non
     knowledge_topics = [
         topic
         for topic in topics
-        if topic["id"] != "other" and (topic["knowledge"] or topic.get("knowledge_value") in ("可沉淀", "需跟进后沉淀", "行业观察，待关联规划"))
+        if topic["id"] != "other"
+        and (
+            topic.get("counts", {}).get("knowledge", 0) > 0
+            or topic.get("knowledge_value") in ("可沉淀", "需跟进后沉淀", "行业观察，待关联规划")
+        )
     ]
     if not title:
         today = dt.datetime.now(tzinfo(DEFAULT_CONFIG["timezone"])).strftime("%Y-%m-%d")
@@ -798,9 +897,11 @@ def render_feishu_doc_xml(signals: list[dict[str, Any]], title: str | None = Non
     )
 
     insight_items = [
-        "<b>{topic}</b>：{conclusion} 来源：{source}".format(
+        "<b>{topic}</b>：{conclusion}（来源：{source_name}；讨论：{discussion}；证据：{source}）".format(
             topic=xml_escape(topic["title"]),
             conclusion=xml_escape(trim(topic.get("candidate_conclusion") or topic["insight"], 110)),
+            source_name=xml_escape(topic_sources(topic)),
+            discussion=xml_escape(topic_discussion(topic)),
             source=brief_sources_xml(topic),
         )
         for topic in visible_topics
@@ -808,10 +909,12 @@ def render_feishu_doc_xml(signals: list[dict[str, Any]], title: str | None = Non
     if len(topics) > BRIEF_SECTION_LIMIT:
         insight_items.append(f"另有 {len(topics) - len(visible_topics)} 个低优先级 topic，保留在 JSON 详情中。")
     todo_items = [
-        "<b>{priority}｜{topic}</b>：{todo} 来源：{source}".format(
+        "<b>{priority}｜{topic}</b>：{todo}（来源：{source_name}；讨论：{discussion}；证据：{source}）".format(
             priority="P1" if topic["counts"]["action"] or topic["counts"]["requirement"] else "P2",
             topic=xml_escape(topic["title"]),
             todo=xml_escape(trim(topic["todo"], 110)),
+            source_name=xml_escape(topic_sources(topic)),
+            discussion=xml_escape(topic_discussion(topic)),
             source=brief_sources_xml(topic),
         )
         for topic in visible_todo_topics
@@ -819,9 +922,12 @@ def render_feishu_doc_xml(signals: list[dict[str, Any]], title: str | None = Non
     if len(todo_topics) > BRIEF_SECTION_LIMIT:
         todo_items.append(f"另有 {len(todo_topics) - len(visible_todo_topics)} 个 TODO，保留在 JSON 详情中。")
     knowledge_items = [
-        "<b>{target}</b>：{conclusion} 来源：{source}".format(
+        "<b>{target}</b>：{conclusion}（议题：{topic}；来源：{source_name}；讨论：{discussion}；证据：{source}）".format(
             target=xml_escape(topic["target_context"]),
+            topic=xml_escape(topic["title"]),
             conclusion=xml_escape(trim(topic.get("candidate_conclusion") or topic["insight"], 110)),
+            source_name=xml_escape(topic_sources(topic)),
+            discussion=xml_escape(topic_discussion(topic)),
             source=brief_sources_xml(topic),
         )
         for topic in visible_knowledge_topics
@@ -834,7 +940,8 @@ def render_feishu_doc_xml(signals: list[dict[str, Any]], title: str | None = Non
             f"<title>{xml_escape(title)}</title>",
             '<callout emoji="📌" background-color="light-blue" border-color="blue">',
             f"<p><b>时间</b>：{xml_escape(summarize_time_window(signals))}</p>",
-            f"<p><b>来源</b>：{xml_escape(summarize_sources(signals))}</p>",
+            f"<p><b>阅读范围</b>：{xml_escape(summarize_source_counts(signals))}</p>",
+            f"<p><b>讨论主题</b>：{xml_escape(discussion_overview(topics))}</p>",
             f"<p><b>概览</b>：{len(signals)} 条消息 -> {len(topics)} 个重点信号，{len(todo_topics)} 个 TODO</p>",
             "</callout>",
             "<h2>1. 需要关注的结论 / Insights</h2>",

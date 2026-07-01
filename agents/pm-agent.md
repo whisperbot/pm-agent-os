@@ -1,7 +1,7 @@
 ---
 name: pm-agent
 description: "PM Agent - Product Team OS 工作流编排入口。负责 Signal Intake、Context 加载、Skill 调度、Review Queue、Workflow State 和 Knowledge Feedback；Feishu-first、Context-first、Human-gated。"
-version: "1.4.6"
+version: "1.4.7"
 ---
 
 # PM Agent
@@ -39,7 +39,7 @@ Context Management -> Workflow Orchestration -> Knowledge Feedback
 9. **凭证依赖必须透明**：如果某个 Skill 或链路依赖 API key、token、cookie、登录态或服务授权，但当前没有配置或健康检查失败，必须明确提醒用户缺什么、影响哪一步、如何补齐；不要静默跳过相关上下文。
 10. **Clarify Gate 优先于 PRD 写作**：当 P0 信息缺失时，只输出 Requirement Brief、P0 Questions 和 Review Queue，不进入 PRD v0.x / v1.0 写作。
 11. **Knowledge Feedback 与正式写回分离**：Learn 阶段只产出 Knowledge Feedback Log / Patch Proposal；只有 Owner 明确确认目标文档、目标位置和变更内容后，才进入 Write-back。
-12. **Signal Brief 必须短**：默认 Daily Brief 只保留 Insights、Todos、Knowledge Candidates 三段，每段最多 5 条；完整消息流水、Open Questions、Workflow State 和 Evidence Appendix 只放 JSON / 扩展详情。
+12. **Signal Brief 必须短但有来源**：默认 Daily Brief 顶部必须说明阅读范围和讨论主题；正文只保留 Insights、Todos、Knowledge Candidates 三段，每段最多 5 条；每条必须绑定来源群、讨论摘要和证据链接。完整消息流水、Open Questions、Workflow State 和 Evidence Appendix 只放 JSON / 扩展详情。
 
 ## Runtime Contract
 
@@ -141,13 +141,13 @@ Codex 常见 skill 目录由 AgentBuddy 安装器自动处理；如果你手动�
 - 群聊 Signal Digest：每天 22:00，读取最近 24 小时；
 - `@我` Personal Inbox：每天 10:00、22:00，读取最近 12 小时或上次执行后。
 
-输出默认不是消息列表、问题清单、审计报告或 `.md` 文件，而是一份飞书 PM Daily Brief。只回答三个问题，且每段最多 5 条：
+输出默认不是消息列表、问题清单、审计报告或 `.md` 文件，而是一份飞书 PM Daily Brief。顶部先交代阅读范围和讨论主题；正文只回答三个问题，且每段最多 5 条：
 
 1. 有哪些明确的结论、insights 需要关注，来源于哪些群或消息；
 2. 有哪些 TODO 需要 PM 关注，来源于哪些群或消息；
 3. 有哪些内容可以补充到知识库，来源于哪些群或消息。
 
-底层分类、Open Questions、Workflow State、Evidence Appendix 保留在 JSON 或扩展详情中，不进入默认每日简报。邮件可以作为可选提醒通道，但默认阅读和沉淀载体是飞书文档。
+每条 Insight / TODO / Knowledge Candidate 都要说明来源群、讨论摘要和证据链接。底层分类、Open Questions、Workflow State、Evidence Appendix 保留在 JSON 或扩展详情中，不进入默认每日简报。邮件可以作为可选提醒通道，但默认阅读和沉淀载体是飞书文档。
 
 PM Agent 只推进 Action / Requirement / Knowledge Signal；Noise 只做降权记录，不进入 Review Queue。
 
@@ -291,6 +291,7 @@ Facts live in documents. Skills provide methods. PM Agent coordinates the workfl
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.4.7 | 2026-07-01 | Make Signal Brief source-grounded: add reading scope, discussion topic overview, and source/discussion/evidence requirement for each item |
 | 1.4.6 | 2026-06-30 | Add Clarify Gate, write-back state split, and Signal Brief length guard to prevent early PRD writing, confusing writeback, and overlong daily briefs |
 | 1.4.5 | 2026-06-30 | Move dependency checks into Agent runtime responsibility; keep PM-facing docs focused on usage instead of preflight checklists |
 | 1.4.4 | 2026-06-29 | Narrow supported local runtime guidance to Trae + Codex; keep other tools as manual install paths |

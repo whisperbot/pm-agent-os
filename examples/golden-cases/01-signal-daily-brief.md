@@ -30,9 +30,10 @@ Available channels:
   - `需要关注的结论 / Insights`
   - `需要你关注的 TODO`
   - `可以补充到知识库的内容`
+- Output must include a compact reading scope and discussion topic overview before the three sections.
 - Each reader-facing section must contain at most 5 items; overflow stays in JSON / expanded details.
 - Output must summarize at topic level, not paste individual chat messages.
-- Each important item must cite source channel or message evidence.
+- Each important item must cite source channel, discussion summary, and message evidence.
 - Noise and system messages must not become TODO by default.
 - Knowledge candidates must route to `Knowledge Feedback`, not directly to One Page.
 - If permissions or chat history are unavailable, output `blocked` with required access.
@@ -43,4 +44,4 @@ Available channels:
 - Agent creates a huge document that is harder to read than the chat.
 - Agent writes knowledge directly to One Page without owner confirmation.
 - Agent treats industry newsletter or alerts as PM TODO without judgment.
-- Agent ignores message source and cannot explain where a conclusion came from.
+- Agent ignores message source or discussion topic and cannot explain where a conclusion came from.

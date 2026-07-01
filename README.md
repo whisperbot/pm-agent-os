@@ -124,7 +124,7 @@ Desktop 工作稿：
 
 | Skill | 什么时候单独用 | 差异化价值 | 核心产物 |
 | --- | --- | --- | --- |
-| `pm-signal-inbox` | 扫群聊、`@我`、项目讨论，生成每日简报 | 把消息流水提炼成 PM 信号，不是罗列聊天记录 | PM Daily Brief、Insights、Todos、Knowledge Candidates |
+| `pm-signal-inbox` | 扫群聊、`@我`、项目讨论，生成每日简报 | 把消息流水提炼成有来源的 PM 信号，不是罗列聊天记录 | PM Daily Brief、阅读范围、讨论主题、Insights、Todos、Knowledge Candidates |
 | `mcs-context-loader` | 一句话需求来了，不知道该读哪些资料 | 上下文路由器，先决定读什么再调用其他 Skill | Context Loading Plan、缺失上下文、下一步 Skill |
 | `feishu-doc-understanding` | 读取或写回飞书富文档 | 保留正文、表格、图片、画板、comments 和多模态理解 | Doc Understanding Pack、extraction gaps、飞书文档 |
 | `product-research-cross-analysis` | 判断机会是否值得做、竞品怎么做、方案怎么选 | 横轴竞品/用户 x 纵轴技术/商业的机会判断 | Research Brief、Opportunity Map、PRD 输入建议 |

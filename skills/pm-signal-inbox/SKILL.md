@@ -1,6 +1,6 @@
 ---
 name: pm-signal-inbox
-description: "PM Signal Inbox for PM Agent OS. Use when a PM or PM Agent needs to scan Feishu/Lark group chats, @me messages, project discussion channels, or scheduled message digests and turn them into a short PM Daily Brief. Default output has only Insights, Todos, and Knowledge Candidates, each capped at 5 topic-level items; raw messages stay in JSON details. Supports default schedules and user-customizable signal strategies."
+description: "PM Signal Inbox for PM Agent OS. Use when a PM or PM Agent needs to scan Feishu/Lark group chats, @me messages, project discussion channels, or scheduled message digests and turn them into a short but source-grounded PM Daily Brief. Default output shows reading scope, discussion topics, Insights, Todos, and Knowledge Candidates; each main section is capped at 5 topic-level items and raw messages stay in JSON details."
 ---
 
 # PM Signal Inbox
@@ -28,7 +28,7 @@ description: "PM Signal Inbox for PM Agent OS. Use when a PM or PM Agent needs t
 | --- | --- |
 | 独立触发 | 用户要扫某个飞书群、`@我` 消息、项目讨论，或要每天生成 PM 简报 |
 | 最小输入 | `mode`、时间窗、群 ID 或默认 Watchlist；没有配置时可输出默认配置并提示授权/权限缺口 |
-| 核心产出 | 一页内可读的飞书 PM Daily Brief、JSON 明细、Insights / Todos / Knowledge Candidates |
+| 核心产出 | 一页内可读的飞书 PM Daily Brief、阅读范围、讨论主题、JSON 明细、Insights / Todos / Knowledge Candidates |
 | 差异化价值 | 把消息通道变成 PM Signal Intake，不是列聊天记录，而是提炼结论、待办和可沉淀知识 |
 | 不依赖项 | 不要求已有 PRD 或 Workflow State；可以单独作为每日简报工具运行 |
 | 边界 | 默认只读；不自动回复、不保存群聊全文到长期文档、不直接写 One Page |
@@ -66,6 +66,7 @@ Skill 只定义调度契约；真正的定时由 AgentBuddy、Hook、Command、c
 
 默认不要把所有问题逐条列出来。需要结合群聊名称、发送人、上下文和 thread 内容判断哪些信息值得进入 PM 工作流。
 默认 Brief 有硬长度限制：只保留 3 个 reader-facing section，每段最多 5 条；每条必须是 Topic 级提炼，不是单条消息搬运。超过上限的内容进入 JSON 详情或 Evidence Appendix，不进入飞书简报正文。
+但是“短”不能牺牲上下文。默认 Brief 顶部必须说明：读取了哪些群 / 消息源、每个源读取了多少条消息、主要讨论了哪些 topic。每个 Insight / Todo / Knowledge Candidate 必须绑定来源群、讨论摘要和证据链接。
 行业简报、自动报警、群成员变动等系统消息需要区别处理：行业简报默认进入观察/Planning，不自动变成 Todo；自动报警默认先进入数据链路 Review Queue，不作为开放问题重复展示；群成员变动默认视为低优先级证据或噪声。
 
 ## 标准输出
@@ -79,8 +80,9 @@ Skill 只定义调度契约；真正的定时由 AgentBuddy、Hook、Command、c
 | 项 | 约束 |
 | --- | --- |
 | Reader-facing section | 只能有 3 段：Insights、TODO、Knowledge Candidates |
+| 顶部上下文 | 必须包含阅读范围和讨论主题概览；这不是第四个正文 section |
 | 每段条数 | 最多 5 条；没有内容就写“今日无明确项” |
-| 单条内容 | 1 句话结论 + 来源；不粘贴原始聊天流水 |
+| 单条内容 | 1 句话结论 / 动作 + 来源群 + 讨论摘要 + 证据；不粘贴原始聊天流水 |
 | 证据 | 只放来源群 / 消息链接；长证据进入 JSON |
 | 例外 | 用户明确要求审计 / 复盘 / 调试时，才生成扩展报告 |
 
@@ -88,17 +90,18 @@ Skill 只定义调度契约；真正的定时由 AgentBuddy、Hook、Command、c
 # PM Daily Brief
 
 时间：`<start> - <end>`
-来源：`<@me / chat list>`
+阅读范围：`<群A n条；群B n条>`
+讨论主题：`<群A：Topic A；群B：Topic B>`
 概览：`<n>` 条消息 -> `<n>` 个重点信号，`<n>` 个 TODO
 
 ## 1. 需要关注的结论 / Insights
-- **Topic**：明确结论或 insight。来源：`<group/message links>`
+- **Topic**：明确结论或 insight。（来源：`<group>`；讨论：`<topic summary>`；证据：`<message links>`）
 
 ## 2. 需要你关注的 TODO
-- **P1｜Topic**：需要 PM 关注或推进的动作。来源：`<group/message links>`
+- **P1｜Topic**：需要 PM 关注或推进的动作。（来源：`<group>`；讨论：`<topic summary>`；证据：`<message links>`）
 
 ## 3. 可以补充到知识库的内容
-- **Target Context**：可沉淀的口径、规则、规划输入或知识候选。来源：`<group/message links>`
+- **Target Context**：可沉淀的口径、规则、规划输入或知识候选。（议题：`<topic>`；来源：`<group>`；证据：`<message links>`）
 ```
 
 如果用户需要审计、复盘或调试，再读取 JSON 详情或生成扩展报告。

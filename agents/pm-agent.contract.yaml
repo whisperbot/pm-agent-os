@@ -1,8 +1,8 @@
-version: "1.0.1"
+version: "1.0.2"
 name: "pm-agent-contract"
 agent: "pm-agent"
 owner: "PM Agent OS Owner"
-updated_at: "2026-06-30"
+updated_at: "2026-07-01"
 
 purpose:
   zh: "把 pm-agent.md 中的自然语言流程沉淀成可检查契约，约束 Context、Skill、Human Gate、输出和知识写回。"
@@ -115,7 +115,7 @@ hard_rules:
     enforced_by: ["feishu-doc-understanding"]
   - id: "SIGNAL_BRIEF_READER_FIRST"
     level: "hard"
-    rule: "PM Daily Brief must be concise by default: only Insights, Todos, and Knowledge Candidates are reader-facing; each section has at most 5 items. Raw message lists, full Evidence Appendix, Open Questions, and Workflow State stay in JSON or expanded details unless explicitly requested."
+    rule: "PM Daily Brief must be concise and source-grounded by default: include reading scope and discussion topic overview, then only Insights, Todos, and Knowledge Candidates as reader-facing sections; each section has at most 5 items, and each item cites source channel, discussion summary, and evidence. Raw message lists, full Evidence Appendix, Open Questions, and Workflow State stay in JSON or expanded details unless explicitly requested."
     enforced_by: ["pm-agent", "pm-signal-inbox", "validator"]
   - id: "COMMENTS_AND_VISUALS_ARE_CONTEXT"
     level: "hard"
@@ -171,6 +171,8 @@ output_contracts:
     required_fields: ["Gate Verdict", "Missing P0 Facts", "P0 Questions", "Review Queue", "Allowed Next Stage"]
   signal_daily_brief:
     required_sections: ["Insights", "Todos", "Knowledge Candidates"]
+    required_context: ["Reading Scope", "Discussion Topic Overview"]
+    required_item_fields: ["Source Channel", "Discussion Summary", "Evidence"]
     max_items_per_section: 5
     forbidden_default_sections: ["Raw Messages", "Full Evidence Appendix", "Workflow State", "All Open Questions"]
 
